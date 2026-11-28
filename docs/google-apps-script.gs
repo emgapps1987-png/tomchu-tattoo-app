@@ -13,7 +13,8 @@
  * הכל נשאר בחשבון הגוגל של תום. הוראות התקנה: docs/google-apps-script.md
  */
 
-var SCRIPT_VERSION = 31; // 31: הגנה מפני שליחות מזויפות (טלפון מומצא, מכסה לטלפון, מלכודת רובוטים)
+var SCRIPT_VERSION = 32; // 32: מחיקה אוטומטית של הצהרות אחרי 8 שנים
+// 31: הגנה מפני שליחות מזויפות (טלפון מומצא, מכסה לטלפון, מלכודת רובוטים)
 // 30: סביבון חנוכה (action=dreidel) · 29: שוברים – אישור בדף הניהול במקום מייל · 28: שוברי מתנה · 2: שדות נוספים · 3: התרעות חריגים · 4: מבצע החודש · 5: התראות OneSignal · 6: תרגום לרעיונות מפינטרסט · 7: חיזוק אבטחה · 8: עזרה בכתיבה עם Gemini · 9: כתיבה ישירה עם Gemini API · 10: בחירת מודל אוטומטית · 11: Gemini מהיר · 12: flash-lite · 13: ניסיונות חוזרים · 14: רעיון מקורי (סקיצה ב־AI)
 var EMAIL_TO = 'TomchuTattoo@gmail.com';
 var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbx8Fdjy-R1BFsbZRwoc3WbTqR8FzpORe76ot9fpKa5OLgF-ReHm8WbvalKR26HcqtckBw/exec';
@@ -431,6 +432,49 @@ function phoneQuotaOk_(kind, v) {
 }
 // רובוט: מילא את השדה הנסתר, או שלח מהר מדי (פחות מ־8 שניות במסך)
 function botLike_(d) { return !!(d && d.hp) || (d && typeof d.ms === 'number' && d.ms < 8000); }
+
+
+// --- שמירת הצהרות בריאות: 8 שנים מיום הקעקוע; קטין – לפחות עד גיל 26 (8 שנים אחרי גיל 18) ---
+// רץ פעם בחודש (installPurgeTrigger). מוחק את השורה בגיליון ומעביר את ה־PDF לאשפה.
+var KEEP_YEARS = 8;
+function purgeOldDeclarations() {
+  var files = DriveApp.getFilesByType(MimeType.GOOGLE_SHEETS), file = null;
+  while (files.hasNext()) { var f = files.next(); if (f.getName() === SHEET_NAME && !f.isTrashed()) { file = f; break; } }
+  if (!file) return 'אין גיליון';
+  var sh = SpreadsheetApp.open(file).getSheets()[0], n = sh.getLastRow(); if (n < 2) return 'ריק';
+  var vals = sh.getRange(2, 1, n - 1, sh.getLastColumn()).getValues();
+  var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  var cMinor = head.indexOf('קטין');
+  var now = new Date(), removed = 0;
+  var toDate = function (v) {
+    if (v instanceof Date) return v;
+    var m = String(v || '').match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/);
+    if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+    m = String(v || '').match(/(\d{4})-(\d{2})-(\d{2})/);
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : null;
+  };
+  var addYears = function (d, y) { var x = new Date(d.getTime()); x.setFullYear(x.getFullYear() + y); return x; };
+  // מלמטה למעלה כדי שמחיקת שורה לא תזיז את השורות שעוד לא נבדקו
+  for (var i = vals.length - 1; i >= 0; i--) {
+    var r = vals[i];
+    var base = toDate(r[8]) || toDate(r[0]); if (!base) continue; // תאריך קעקוע, ואם אין – תאריך שליחה
+    var until = addYears(base, KEEP_YEARS);
+    var dob = toDate(r[4]);
+    var minor = cMinor >= 0 ? String(r[cMinor]) === 'כן' : false;
+    if (minor && dob) { var adultPlus = addYears(dob, 18 + KEEP_YEARS); if (adultPlus > until) until = adultPlus; }
+    if (now < until) continue;
+    r.forEach(function (c) { var m = String(c).match(/\/d\/([\w-]{20,})/); if (m) { try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (e) {} } });
+    sh.deleteRow(i + 2); removed++;
+  }
+  Logger.log('נמחקו ' + removed + ' הצהרות');
+  return removed;
+}
+// פעם אחת: להריץ מהעורך כדי שהמחיקה תרוץ אוטומטית בכל 1 לחודש
+function installPurgeTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'purgeOldDeclarations') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('purgeOldDeclarations').timeBased().onMonthDay(1).atHour(3).create();
+  return 'נקבע';
+}
 
 function doPost(e) {
   try {
