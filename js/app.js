@@ -1466,7 +1466,9 @@ function playIntro() {
     setTimeout(() => intro.remove(), 600);
   };
   intro.addEventListener('click', close);
-  setTimeout(close, 1800);
+  // הספירה מתחילה רק אחרי שהפתיחה באמת הופיעה (אחרי שגודל המסך התייצב)
+  const startClose = () => document.documentElement.classList.contains('intro-wait') ? setTimeout(startClose, 50) : setTimeout(close, 1800);
+  startClose();
 }
 
 // הלוגו של הפתיחה עף ומתכווץ/גדל בדיוק למקום של הלוגו במסך הבית, ותוכן המסך עולה פנימה
