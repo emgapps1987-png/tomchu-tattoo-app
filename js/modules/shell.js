@@ -87,7 +87,7 @@ function showInstallTip() {
   const tip = document.createElement('aside');
   tip.id = 'install-tip'; tip.className = 'install-tip'; tip.setAttribute('aria-label', 'הוספת האפליקציה למסך הבית');
   tip.innerHTML = `
-    <img src="assets/icons/apple-touch-icon.png" alt="" width="52" height="52">
+    <img src="assets/icons/apple-touch-icon-v2.png" alt="" width="52" height="52">
     <div class="install-body">
       <strong>הוסיפו את Tomchu למסך הבית</strong>
       ${isIOS
