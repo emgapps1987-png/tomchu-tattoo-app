@@ -18,7 +18,7 @@ document.addEventListener('click', (e) => {
   if (dreidelPrize()) { location.hash = '#/contact'; return; }
   window.TT_DREIDEL = { noBar: true, api: CONFIG.healthEndpoint || '', live: !!CONFIG.healthEndpoint, logo: 'assets/img/logo-ink.png',
     book: (label, tel) => { state.contact = Object.assign(state.contact || {}, { phone: state.contact?.phone || tel }); location.hash = '#/contact'; } };
-  drLoad = drLoad || import('./dreidel/dreidel.js');
+  drLoad = drLoad || import('../dreidel/dreidel.js');
   drLoad.then(() => window.ttDreidelOpen && window.ttDreidelOpen()).catch(() => {});
 });
 

@@ -2,7 +2,7 @@
 // אחרי כל שינוי בקבצים כדאי להעלות את מספר הגרסה כדי שהטלפונים יקבלו את העדכון.
 // התראות (OneSignal) – אותו service worker משמש גם להתראות על מבצעים
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) { /* בלי רשת – רק מטמון */ }
-const VERSION = 'tomchu-v84';
+const VERSION = 'tomchu-v85';
 const CORE = [
   './', 'index.html', 'install.html', 'privacy.html', 'css/styles.css', 'js/app.js', 'js/modules/care.js', 'js/modules/contact.js', 'js/modules/core.js', 'js/modules/dreidel.js', 'js/modules/forms.js', 'js/modules/gallery.js', 'js/modules/gift.js', 'js/modules/health.js', 'js/modules/home.js', 'js/modules/ideas.js', 'js/modules/main.js', 'js/modules/pages.js', 'js/modules/promo.js', 'js/modules/push.js', 'js/modules/router.js', 'js/modules/shell.js', 'js/modules/sketch.js', 'js/modules/tryon.js', 'js/modules/viewer.js', 'js/boot.js', 'js/i18n.js', 'js/i18n-data.js', 'js/content.js', 'manifest.webmanifest',
   'assets/img/logo-dark.png', 'assets/img/tom-studio.jpg',
