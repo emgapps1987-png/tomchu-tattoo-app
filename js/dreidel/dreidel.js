@@ -34,9 +34,9 @@ const pick=()=>{let r=Math.random()*100;for(let i=0;i<4;i++){if((r-=W8[i])<0)ret
 let ready=null;
 function open(){$('dr-m').hidden=false;const prev=st.get();if(prev){show(prev.k,prev.tel,true)}else{ready=ready||initScene();setTimeout(()=>$('dr-ph').focus(),50)}}
 if($('dr-open'))$('dr-open').onclick=open;window.ttDreidelOpen=open;
-/* pop-up invite: once per visit, only before the first spin */
-if(!CFG.noPop&&!st.get()){let seen=false;try{seen=sessionStorage.getItem('tt-dr-pop')==='1'}catch(e){}
- if(!seen)setTimeout(()=>{if(st.get()||!$('dr-m').hidden)return;try{sessionStorage.setItem('tt-dr-pop','1')}catch(e){}
+/* pop-up invite: every time the site/app is opened (once per visit); winners get a reminder */
+if(!CFG.noPop){let seen=false;try{seen=sessionStorage.getItem('tt-dr-pop')==='1'}catch(e){}
+ if(!seen)setTimeout(()=>{if(!$('dr-m').hidden)return;const W=st.get();try{sessionStorage.setItem('tt-dr-pop','1')}catch(e){}
   document.head.insertAdjacentHTML('beforeend',`<style>.dr-pop{position:fixed;inset:0;z-index:85;display:grid;place-items:center;padding:18px;background:rgba(8,6,14,.6);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:drFade .3s ease both}
 .dr-pop .c{width:min(100%,400px);border-radius:26px;padding:2px;background:linear-gradient(120deg,#18B58A,#4C82E6,#9B5BD6,#E8467F);box-shadow:0 24px 70px rgba(0,0,0,.55);animation:drPop .5s cubic-bezier(.2,1.3,.4,1) both}
 .dr-pop .c>div{position:relative;border-radius:24px;background:#16121d;color:#fff;padding:30px 24px 22px;text-align:center}
@@ -46,7 +46,7 @@ if(!CFG.noPop&&!st.get()){let seen=false;try{seen=sessionStorage.getItem('tt-dr-
 .dr-pop .x{position:absolute;top:12px;inset-inline-start:12px;width:36px;height:36px;border:0;border-radius:50%;background:#2a2433;color:#cfc6dc;font-size:1rem;cursor:pointer}
 @keyframes drPop{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}@keyframes drFade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.dr-pop,.dr-pop .c{animation:none}}</style>`);
-  document.body.insertAdjacentHTML('beforeend',`<div class="dr-pop" id="dr-pop" role="dialog" aria-modal="true" aria-labelledby="dr-pop-h"><div class="c"><div><button type="button" class="x" id="dr-pop-x2" aria-label="סגירה">✕</button><span class="e" aria-hidden="true">🕎</span><b id="dr-pop-h">סביבון חנוכה של Tomchu</b><p>מסובבים פעם אחת וזוכים: עד 40% הנחה או קעקוע שני מתנה. רק עד 12.12!</p><button type="button" class="go" id="dr-pop-go">לסובב את הסביבון</button><button type="button" class="no" id="dr-pop-x">לא עכשיו</button></div></div></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div class="dr-pop" id="dr-pop" role="dialog" aria-modal="true" aria-labelledby="dr-pop-h"><div class="c"><div><button type="button" class="x" id="dr-pop-x2" aria-label="סגירה">✕</button><span class="e" aria-hidden="true">🕎</span><b id="dr-pop-h">${W?'זכית בסביבון: '+P[W.k][1]+' 🎉':'סביבון חנוכה של Tomchu'}</b><p>${W?'ההטבה שמורה לך עד '+UNTIL+'. רוצה לקבוע תור?':'מסובבים פעם אחת וזוכים: עד 40% הנחה או קעקוע שני מתנה. רק עד 12.12!'}</p><button type="button" class="go" id="dr-pop-go">${W?'לקבוע תור עם ההטבה':'לסובב את הסביבון'}</button><button type="button" class="no" id="dr-pop-x">לא עכשיו</button></div></div></div>`);
   const pop=$('dr-pop'),close=()=>{pop.remove();document.removeEventListener('keydown',esc)},esc=(e)=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc);$('dr-pop-x').onclick=$('dr-pop-x2').onclick=close;pop.addEventListener('click',(e)=>{if(e.target===pop)close()});setTimeout(()=>$('dr-pop-go').focus(),60);$('dr-pop-go').onclick=()=>{close();open()};
  },2500)}
 

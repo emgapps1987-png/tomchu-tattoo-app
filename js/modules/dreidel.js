@@ -25,6 +25,6 @@ function drImport() {
   return import('../dreidel/dreidel.js');
 }
 // pop-up invite during the campaign (the module shows it once per visit, only before the first spin)
-if (dreidelOn() && !dreidelPrize()) setTimeout(() => { drLoad = drLoad || drImport(); drLoad.catch(() => {}); }, 1500);
+if (dreidelOn()) setTimeout(() => { drLoad = drLoad || drImport(); drLoad.catch(() => {}); }, 1500);
 
 export { dreidelCard, dreidelPrize };
