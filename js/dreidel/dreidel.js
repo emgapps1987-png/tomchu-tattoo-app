@@ -34,6 +34,20 @@ const pick=()=>{let r=Math.random()*100;for(let i=0;i<4;i++){if((r-=W8[i])<0)ret
 let ready=null;
 function open(){$('dr-m').hidden=false;const prev=st.get();if(prev){show(prev.k,prev.tel,true)}else{ready=ready||initScene();setTimeout(()=>$('dr-ph').focus(),50)}}
 if($('dr-open'))$('dr-open').onclick=open;window.ttDreidelOpen=open;
+/* pop-up invite: once per visit, only before the first spin */
+if(!CFG.noPop&&!st.get()){let seen=false;try{seen=sessionStorage.getItem('tt-dr-pop')==='1'}catch(e){}
+ if(!seen)setTimeout(()=>{if(st.get()||!$('dr-m').hidden)return;try{sessionStorage.setItem('tt-dr-pop','1')}catch(e){}
+  document.head.insertAdjacentHTML('beforeend',`<style>.dr-pop{position:fixed;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);z-index:9998;max-width:380px;margin-inline:auto;border-radius:22px;padding:2px;background:linear-gradient(120deg,#18B58A,#4C82E6,#9B5BD6,#E8467F);box-shadow:0 18px 50px rgba(0,0,0,.45);animation:drPop .5s cubic-bezier(.2,1.3,.4,1) both}
+.dr-pop>div{border-radius:20px;background:#16121d;color:#fff;padding:16px 18px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;text-align:start}
+.dr-pop .e{grid-row:span 2;font-size:2.4rem;line-height:1}.dr-pop b{font:800 1.12rem Rubik,Heebo,Arial,sans-serif}.dr-pop p{margin:0;color:#cfc6dc;font-size:.92rem;line-height:1.45}
+.dr-pop .a{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}.dr-pop .a button{flex:1;border:0;border-radius:999px;padding:10px 14px;font:800 .95rem Rubik,Heebo,Arial,sans-serif;cursor:pointer}
+.dr-pop .go{background:linear-gradient(90deg,#0F8A66,#2A5FC4,#7A36B3,#C82464);color:#fff}.dr-pop .no{flex:0 0 auto!important;background:#2a2433;color:#cfc6dc}
+@media(min-width:900px){.dr-pop{inset-inline:auto 24px;bottom:24px}}@keyframes drPop{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.dr-pop{animation:none}}</style>`);
+  document.body.insertAdjacentHTML('beforeend',`<div class="dr-pop" id="dr-pop" role="dialog" aria-labelledby="dr-pop-h"><div><span class="e" aria-hidden="true">🕎</span><b id="dr-pop-h">סביבון חנוכה של Tomchu</b><p>מסובבים פעם אחת וזוכים: עד 40% הנחה או קעקוע שני מתנה. רק עד 12.12!</p><div class="a"><button type="button" class="go" id="dr-pop-go">לסובב את הסביבון</button><button type="button" class="no" id="dr-pop-x" aria-label="סגירה">לא עכשיו</button></div></div></div>`);
+  const pop=$('dr-pop'),close=()=>pop.remove();$('dr-pop-x').onclick=close;$('dr-pop-go').onclick=()=>{close();open()};
+ },2500)}
+
 $('dr-book').addEventListener('click',(e)=>{if(!CFG.book)return;e.preventDefault();const v=st.get();if(v){$('dr-m').hidden=true;CFG.book(P[v.k][1],v.tel)}});$('dr-x').onclick=$('dr-later').onclick=()=>{$('dr-m').hidden=true};
 $('dr-m').addEventListener('keydown',(e)=>{if(e.key==='Escape')$('dr-m').hidden=true});
 $('dr-go').onclick=async()=>{

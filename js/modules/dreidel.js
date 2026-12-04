@@ -16,10 +16,15 @@ let drLoad = null;
 document.addEventListener('click', (e) => {
   if (!e.target.closest('[data-dreidel]')) return;
   if (dreidelPrize()) { location.hash = '#/contact'; return; }
-  window.TT_DREIDEL = { noBar: true, api: CONFIG.healthEndpoint || '', live: !!CONFIG.healthEndpoint, logo: 'assets/img/logo-ink.png',
-    book: (label, tel) => { state.contact = Object.assign(state.contact || {}, { phone: state.contact?.phone || tel }); location.hash = '#/contact'; } };
-  drLoad = drLoad || import('../dreidel/dreidel.js');
+  drLoad = drLoad || drImport();
   drLoad.then(() => window.ttDreidelOpen && window.ttDreidelOpen()).catch(() => {});
 });
+function drImport() {
+  window.TT_DREIDEL = { noBar: true, api: CONFIG.healthEndpoint || '', live: !!CONFIG.healthEndpoint, logo: 'assets/img/logo-ink.png',
+    book: (label, tel) => { state.contact = Object.assign(state.contact || {}, { phone: state.contact?.phone || tel }); location.hash = '#/contact'; } };
+  return import('../dreidel/dreidel.js');
+}
+// pop-up invite during the campaign (the module shows it once per visit, only before the first spin)
+if (dreidelOn() && !dreidelPrize()) setTimeout(() => { drLoad = drLoad || drImport(); drLoad.catch(() => {}); }, 1500);
 
 export { dreidelCard, dreidelPrize };
