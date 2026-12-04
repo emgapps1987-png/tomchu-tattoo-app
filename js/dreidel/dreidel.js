@@ -20,7 +20,7 @@ document.body.insertAdjacentHTML('beforeend',`<div class="dr-m" id="dr-m" hidden
   <input id="dr-ph" type="tel" inputmode="tel" placeholder="05X-XXXXXXX" autocomplete="tel">
   <p class="dr-err" id="dr-err" role="alert"></p>
   <button class="btn btn-iri" id="dr-go" type="button">לסובב את הסביבון!</button>
-  <p class="dr-fine">סיבוב אחד לכל מספר טלפון · ההטבה למימוש עד ${UNTIL} · לא כפל מבצעים</p></div>
+  <p class="dr-fine">סיבוב אחד לכל מספר טלפון · ההטבה למימוש עד ${UNTIL} · ללא כפל מבצעים · ט.ל.ח</p></div>
  <div id="dr-s2" hidden><p id="dr-rk" class="dr-rk"></p><div class="dr-res" id="dr-rt"></div><p id="dr-rd"></p>
   <a class="btn btn-iri" id="dr-book" href="#">כן, לקבוע תור עם ההטבה</a><button class="btn btn-ghost" type="button" id="dr-later">אחר כך</button>
   <p class="dr-fine">ההטבה שמורה על המספר שלך ותופיע אוטומטית בהודעה לתום.</p></div>
