@@ -1,0 +1,54 @@
+name: Build iOS
+
+# בנייה ידנית בלבד (Actions ← Build iOS ← Run workflow)
+on:
+  workflow_dispatch:
+
+jobs:
+  ios:
+    runs-on: macos-15
+    env:
+      APP_VERSION: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Prepare web files
+        run: npm run build:web
+
+      - name: Create iOS project
+        run: npx cap add ios
+
+      - name: Icons and splash
+        run: >
+          npx @capacitor/assets generate --ios --assetPath resources
+          --splashBackgroundColor '#0B0A0D' --splashBackgroundColorDark '#0B0A0D'
+
+      # הרשאות והגדרות שאפל דורשת (טקסט שמוצג למשתמש כשהאפליקציה מבקשת גישה)
+      - name: Info.plist
+        run: |
+          P=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'בחירת תמונה מהגלריה לפנייה לתום או להדמיית קעקוע על הגוף.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'צילום תמונה לפנייה לתום או להדמיית קעקוע על הגוף.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryAddUsageDescription string 'שמירת ההדמיה בגלריה שלך.'" $P
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleDevelopmentRegion string he" $P || /usr/libexec/PlistBuddy -c "Set :CFBundleDevelopmentRegion he" $P
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_VERSION" $P || true
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" $P || true
+          plutil -lint $P
+
+      - name: Sync
+        run: npx cap sync ios
+
+      # בדיקת בנייה בלי חתימה (לסימולטור) – מוודא שהפרויקט נבנה בלי שגיאות
+      - name: Build (simulator, unsigned)
+        working-directory: ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -30
