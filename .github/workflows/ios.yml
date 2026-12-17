@@ -18,6 +18,15 @@ jobs:
         with:
           node-version: 22
 
+      # אפל דורשים Xcode 26 (iOS 26 SDK) ומעלה להעלאה לחנות
+      - name: Select Xcode 26
+        run: |
+          ls -d /Applications/Xcode*.app
+          X=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] || { echo "::error::Xcode 26 not found on runner"; exit 1; }
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+
       - name: Install
         run: npm install --no-audit --no-fund
 
