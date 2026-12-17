@@ -1,0 +1,45 @@
+# שיבוץ צילומי המסך מספריית הנכסים לגרסה באפ סטור (App Store Connect API)
+import os, sys, time, json, urllib.request, urllib.error, jwt
+APP='6848720061'; LOCALE='he'
+key=open(os.environ['KEY_PATH']).read()
+def tok(): return jwt.encode({'iss':os.environ['ASC_ISSUER_ID'],'iat':int(time.time()),'exp':int(time.time())+900,'aud':'appstoreconnect-v1'},key,algorithm='ES256',headers={'kid':os.environ['ASC_KEY_ID']})
+def api(method,path,body=None):
+    req=urllib.request.Request('https://api.appstoreconnect.apple.com'+path,method=method,data=json.dumps(body).encode() if body else None,headers={'Authorization':'Bearer '+tok(),'Content-Type':'application/json'})
+    try:
+        with urllib.request.urlopen(req) as r: return json.loads(r.read() or b'{}')
+    except urllib.error.HTTPError as e:
+        print('ERR',method,path,e.code,e.read()[:600].decode()); return None
+mode=sys.argv[1] if len(sys.argv)>1 else 'explore'
+v=api('GET',f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5')
+ver=[x for x in v['data'] if x['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','REJECTED')][0]
+print('version',ver['attributes']['versionString'],ver['attributes']['appStoreState'])
+locs=api('GET',f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")['data']
+loc=[l for l in locs if l['attributes']['locale'].startswith(LOCALE)][0]; print('loc',loc['attributes']['locale'])
+lib=api('GET',f'/v1/apps/{APP}/assetLibrary')['data']; print('library',lib['id'])
+imgs=None
+for p in [f"/v1/appAssetLibraries/{lib['id']}/images?limit=100",f"/v1/appAssetLibraries/{lib['id']}/appAssetLibraryImages?limit=100"]:
+    imgs=api('GET',p)
+    if imgs: break
+images=[(i['id'],i['attributes'].get('referenceName') or i['attributes'].get('fileName'),i['attributes'].get('state'),i['attributes'].get('specId')) for i in imgs['data']]
+for i in images: print('img',i)
+ref=api('GET','/v1/appAssetLibraryRefData')
+s=json.dumps(ref)
+import re
+groups=sorted(set(re.findall(r'"((?:IPHONE|IPAD)[A-Z0-9_]*PROFILE)"',s))); print('groups',groups)
+if mode!='place': sys.exit(0)
+def grp_for(name):
+    if name.startswith('ipad-'): return [g for g in groups if 'IPAD' in g and ('13' in g or 'PRO_3RD' in g or 'LARGE' in g)][0]
+    if name.startswith('m-'): return [g for g in groups if g.startswith('IPHONE_DYNAMIC_ISLAND') and 'MEDIUM' in g][0]
+    return 'IPHONE_DYNAMIC_ISLAND_LARGE_PROFILE'
+existing=api('GET',f"/v1/appStoreVersionLocalizations/{loc['id']}/placements?limit=200") or {'data':[]}
+print('existing placements',len(existing['data']))
+byg={}
+for iid,name,state,spec in sorted(images,key=lambda x:x[1] or ''):
+    if not name or not name.endswith('.png'): continue
+    g=grp_for(name)
+    r=api('POST','/v1/appAssetLibraryPlacements',{'data':{'type':'appAssetLibraryPlacements','attributes':{'placementType':'APP_SCREENSHOT','placementGroup':g},'relationships':{'image':{'data':{'type':'appAssetLibraryImages','id':iid}},'appStoreVersionLocalization':{'data':{'type':'appStoreVersionLocalizations','id':loc['id']}}}}})
+    if r: byg.setdefault(g,[]).append((name,r['data']['id'])); print('placed',name,g,r['data']['attributes']['state'])
+for g,lst in byg.items():
+    lst.sort()
+    r=api('POST','/v1/appAssetLibraryPlacementOrderingRequests',{'data':{'type':'appAssetLibraryPlacementOrderingRequests','attributes':{'placementGroup':g},'relationships':{'orderedPlacements':{'data':[{'type':'appAssetLibraryPlacements','id':pid} for _,pid in lst]},'appStoreVersionLocalization':{'data':{'type':'appStoreVersionLocalizations','id':loc['id']}}}}})
+    print('ordered',g,bool(r))
