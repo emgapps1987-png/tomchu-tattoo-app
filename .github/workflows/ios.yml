@@ -48,6 +48,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'בחירת תמונה מהגלריה לפנייה לתום או להדמיית קעקוע על הגוף.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'צילום תמונה לפנייה לתום או להדמיית קעקוע על הגוף.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryAddUsageDescription string 'שמירת ההדמיה בגלריה שלך.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'האפליקציה לא אוספת את המיקום שלך. ההגדרה נדרשת רק עבור רכיב ההתראות שבאפליקציה.'" $P
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
           /usr/libexec/PlistBuddy -c "Add :CFBundleDevelopmentRegion string he" $P || /usr/libexec/PlistBuddy -c "Set :CFBundleDevelopmentRegion he" $P
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_VERSION" $P || true
