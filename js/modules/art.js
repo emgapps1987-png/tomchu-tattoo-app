@@ -4,11 +4,21 @@ import { tr } from '../i18n.js';
 
 // Tomchu Art: ציורים של תום למכירה + הזמנת ציור אישי בוואטסאפ
 // כדי להוסיף ציור: { title, info, src } (src = נתיב תמונה בתיקיית assets/img/art)
-const ART = [];
+const ART = [
+  { title: "Perception is Reality", info: '50×70 ס״מ', src: 'assets/img/art/art-001-1200.webp' },
+  { title: "פנדה בפרחים", info: '50×70 ס״מ', src: 'assets/img/art/art-002-1200.webp' },
+  { title: "הזברה הוורודה", info: '60×80 ס״מ', src: 'assets/img/art/art-003-1200.webp' },
+  { title: "פורחת", info: '70×50 ס״מ', src: 'assets/img/art/art-004-1200.webp' },
+  { title: "הכבשה הצוחקת", info: '30×40 ס״מ', src: 'assets/img/art/art-005-1200.webp' },
+  { title: "כבשה במשקפי נמר", info: '30×40 ס״מ', src: 'assets/img/art/art-006-1200.webp' },
+  { title: "כבשה במשקפיים ורודים", info: '30×40 ס״מ', src: 'assets/img/art/art-007-1200.webp' },
+  { title: "קקטוס פורח", info: '50×70 ס״מ', src: 'assets/img/art/art-008-1200.webp' },
+  { title: "Shine", info: '37×82 ס״מ', src: 'assets/img/art/art-009-1200.webp' },
+];
 
 const PALETTE = '<svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M16 4a12 12 0 1 0 0 24c1.6 0 2-1.4 1.2-2.6-.8-1.2 0-2.4 1.4-2.4H22a6 6 0 0 0 6-6C28 9.4 22.6 4 16 4z"/><circle cx="10" cy="14" r="1.6"/><circle cx="14" cy="9.5" r="1.6"/><circle cx="20" cy="9.5" r="1.6"/></svg>';
 
-export const artBanner = () => `<a class="art-banner" href="#/art"><span class="art-ink" aria-hidden="true"></span><span class="art-ic" aria-hidden="true">${PALETTE}</span><span class="art-tx"><small>חדש</small><b><span dir="ltr">Tomchu Art</span><br>ציורים של תום</b><span>ציורים למכירה וציור אישי בהזמנה</span></span><span aria-hidden="true">←</span></a>`;
+export const artBanner = () => `<a class="art-banner" href="#/art"><span class="art-ink" aria-hidden="true"></span><img class="art-lg" src="assets/img/art/art-logo-160.webp" alt=""><span class="art-tx"><small class="art-new">חדש</small><b><span dir="ltr">Tomchu Art</span><br>ציורים של תום</b><span>ציורים למכירה וציור אישי בהזמנה</span></span><span aria-hidden="true">←</span></a>`;
 
 const askLink = (t) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(`היי תום, ראיתי באפליקציה את הציור "${t}" ואשמח לפרטים.`)}`;
 
@@ -18,7 +28,7 @@ views.art = () => `
   <p class="muted">ציורים מקוריים שתום מציירת ביד. אפשר לקנות ציור קיים, או להזמין ציור שנוצר רק בשבילכם.</p></div>
 
   <div class="stack" style="gap:10px"><h2>ציורים למכירה</h2>
-  ${ART.length ? `<div class="art-grid">${ART.map((a) => `<div class="art-item"><img src="${esc(a.src)}" alt="${esc(a.title)}" loading="lazy"><div class="b"><b>${esc(a.title)}</b><span class="muted">${esc(a.info || '')}</span><a class="btn btn-tint" href="${askLink(a.title)}">לפרטים בוואטסאפ</a></div></div>`).join('')}</div>`
+  ${ART.length ? `<div class="art-grid">${ART.map((a) => `<div class="art-item"><button type="button" class="art-zoom" data-src="${esc(a.src)}"><img src="${esc(a.src)}" alt="${esc(a.title)}" loading="lazy"></button><div class="b"><b dir="auto" style="text-align:right">${esc(a.title)}</b><span class="muted">${esc(a.info || '')}</span><a class="btn btn-tint" href="${askLink(a.title)}">לפרטים בוואטסאפ</a></div></div>`).join('')}</div>`
     : `<div class="art-empty"><b>הציורים עולים בקרוב</b><span class="muted">בינתיים אפשר לשאול את תום אילו ציורים זמינים.</span><a class="btn btn-tint" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent('היי תום, אשמח לראות אילו ציורים זמינים למכירה.')}">לשאול בוואטסאפ</a></div>`}
   </div>
 
@@ -53,6 +63,7 @@ async function shareFile(file, text) {
 }
 
 binders.art = () => {
+  document.querySelectorAll('.art-zoom').forEach((b) => b.addEventListener('click', () => window.open(b.dataset.src, '_blank')));
   let file = null;
   const inp = $('#art-file'), t = $('#art-drop-t');
   inp.addEventListener('change', () => { file = inp.files[0] || null; if (file) t.innerHTML = `<img src="${URL.createObjectURL(file)}" alt="${tr('התמונה שבחרת')}"><br>${tr('אפשר להחליף בלחיצה')}`; });
