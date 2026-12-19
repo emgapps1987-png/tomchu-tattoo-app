@@ -701,3 +701,5 @@ p, .muted { text-wrap: pretty; }
 
 /* בלי זום של כל הדף בצביטה (אייפון מתעלם מ־user-scalable). לזום בתמונות יש מציג משלו; לטקסט גדול יש כפתור A+ */
 html, body { touch-action: pan-x pan-y; }
+.art-item .b { flex: 1; }
+.art-item .b .btn { margin-top: auto; width: 100%; min-height: 44px; padding: 6px 8px; font-size: .88rem; white-space: normal; line-height: 1.2; }
