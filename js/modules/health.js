@@ -7,7 +7,7 @@ views.health = () => {
 <form class="screen" id="health-form" novalidate aria-labelledby="h" style="gap:16px">
   <div class="stack">
     <h1 id="h">הצהרת בריאות</h1>
-    <p class="muted">כדי שהחוויה תהיה בטוחה – חשוב לענות בכנות. ממלאים פעם אחת לפני הקעקוע.</p>
+    <p class="muted">כדי שהחוויה תהיה בטוחה, חשוב לענות בכנות. ממלאים פעם אחת לפני הקעקוע.</p>
     <div class="progress-meta"><span id="step-num"></span><span id="step-name"></span></div>
     <div class="progress" role="progressbar" aria-label="התקדמות בטופס" aria-valuemin="1" aria-valuemax="3" id="progress"><div id="progress-bar"></div></div>
   </div>
@@ -32,8 +32,8 @@ views.health = () => {
         <div class="field"><label for="h-ephone" class="hint">טלפון</label><input id="h-ephone" name="ephone" class="fld ltr" type="tel" autocomplete="off" aria-describedby="h-ephone-err"><span class="err" id="h-ephone-err"></span></div>
       </div>
     </fieldset>
-    <p class="notice">בסטודיו נבקש לראות תעודה מזהה לאימות גיל – אין צורך למלא כאן את המספר.</p>
-    <p class="notice" id="minor-note" hidden>מתחת לגיל 18 נדרשים פרטי הורה/אפוטרופוס וחתימתו – בשלב האחרון.</p>
+    <p class="notice">בסטודיו נבקש לראות תעודה מזהה לאימות גיל, אין צורך למלא כאן את המספר.</p>
+    <p class="notice" id="minor-note" hidden>מתחת לגיל 18 נדרשים פרטי הורה/אפוטרופוס וחתימתו, בשלב האחרון.</p>
   </div>
 
   <div class="stack-lg" data-step="2" hidden>
@@ -50,7 +50,7 @@ views.health = () => {
 
   <div class="stack-lg" data-step="3" hidden>
     <div class="stack-lg" id="parent-block" hidden>
-      <p class="notice">ממלא/ת ההצהרה מתחת לגיל 18 – נדרשים פרטי הורה/אפוטרופוס, והחתימה למטה היא של ההורה.</p>
+      <p class="notice">ממלא/ת ההצהרה מתחת לגיל 18, נדרשים פרטי הורה/אפוטרופוס, והחתימה למטה היא של ההורה.</p>
       <div class="field"><label for="h-pname">שם ההורה <span class="req" aria-hidden="true">*</span></label><input id="h-pname" name="pname" class="fld" aria-describedby="h-pname-err"><span class="err" id="h-pname-err"></span></div>
       <div class="grid2">
         <div class="field"><label for="h-pid">ת״ז ההורה <span class="req" aria-hidden="true">*</span></label><input id="h-pid" name="pid" class="fld ltr" inputmode="numeric" maxlength="9" aria-describedby="h-pid-err"><span class="err" id="h-pid-err"></span></div>
@@ -134,7 +134,7 @@ binders.health = () => {
       });
       let msg = '';
       if (firstMissing) msg = 'נא לענות על כל השאלות';
-      else if (noDetail) { msg = 'סימנת "כן" – נא לפרט בתיבה שמתחת לשאלה'; firstMissing = noDetail; }
+      else if (noDetail) { msg = 'סימנת "כן": נא לפרט בתיבה שמתחת לשאלה'; firstMissing = noDetail; }
       $('#h-q-err').textContent = msg; errs.push(msg ? firstMissing : null);
     }
     if (step === 3) {
@@ -208,7 +208,7 @@ function sendHealth(rec) {
 function healthSummary(r) {
   const yes = r.answers.filter((x) => x.a === 'כן');
   const groups = [
-    [r.review === 'stop' ? '⛔ הצהרת בריאות – לא לקעקע עד בירור' : r.review === 'check' ? '⚠ הצהרת בריאות – לבדיקה' : 'הצהרת בריאות – Tomchu Tattoo'],
+    [r.review === 'stop' ? '⛔ הצהרת בריאות: לא לקעקע עד בירור' : r.review === 'check' ? '⚠ הצהרת בריאות: לבדיקה' : 'הצהרת בריאות: Tomchu Tattoo'],
     [`שם: ${r.name}`, r.idnum && `ת״ז: ${r.idnum}`, `תאריך לידה: ${fmtDate(r.dob)} (גיל ${r.age})`, `טלפון: ${r.phone}`,
       r.email && `אימייל: ${r.email}`, r.tattooDate && `תאריך הקעקוע: ${fmtDate(r.tattooDate)}`, r.area && `אזור: ${r.area}`,
       ...(r.extraFields || []).map((x) => `${x.label}: ${x.value}`)],
@@ -224,7 +224,7 @@ function healthSummary(r) {
 function printHealth(r) {
   if (!r) return;
   $('#print-area').innerHTML = `
-    <h1>הצהרת בריאות – Tomchu Tattoo</h1>
+    <h1>הצהרת בריאות: Tomchu Tattoo</h1>
     <p>${esc(CONFIG.address)} · ${esc(CONFIG.phoneDisplay)}</p>
     <h2>פרטים אישיים</h2>
     <table><tr><td>שם מלא</td><td>${esc(r.name)}</td><td>ת״ז</td><td>${esc(r.idnum)}</td></tr>

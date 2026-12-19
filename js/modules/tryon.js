@@ -74,7 +74,7 @@ views.tryon = () => `
   <div class="stack" style="gap:6px">
     <span class="kicker" style="color:#4CC3E8;font-weight:700;font-size:.9rem">לפני שמחליטים</span>
     <h1 id="h">איך זה ייראה עליי?</h1>
-    <p class="muted">מצלמים את המקום על הגוף, מעלים סקיצה או ציור – ורואים את הקעקוע עליכם. התמונות נשארות בטלפון שלכם.</p>
+    <p class="muted">מצלמים את המקום על הגוף, מעלים סקיצה או ציור, ורואים את הקעקוע עליכם. התמונות נשארות בטלפון שלכם.</p>
   </div>
   <div class="stack" style="gap:10px">
     ${tryPick('try-body', 'תמונה של המקום על הגוף', 'צילום ישר, באור טוב', !!tryState.body)}
@@ -234,8 +234,8 @@ binders.tryon = () => {
       if (await nativeShare(b, msg)) return;
     }
     // אייפון ואתר: הוואטסאפ נפתח בשיחה עם תום (התמונה כבר אצלה במייל)
-    if (!ok) { download(b); showErr('התמונה נשמרה במכשיר. עכשיו נפתח וואטסאפ – צרפו אותה להודעה.'); setTimeout(() => goWa(waLink('היי תום, ככה דמיינתי את הקעקוע 🙂')), 1800); return; }
-    const link = waLink(`היי תום, שלחתי לך הדמיה של הקעקוע מהאפליקציה – מספר #${ref} 🙂`);
+    if (!ok) { download(b); showErr('התמונה נשמרה במכשיר. עכשיו נפתח וואטסאפ, צרפו אותה להודעה.'); setTimeout(() => goWa(waLink('היי תום, ככה דמיינתי את הקעקוע 🙂')), 1800); return; }
+    const link = waLink(`היי תום, שלחתי לך הדמיה של הקעקוע מהאפליקציה, מספר #${ref} 🙂`);
     flash(`ההדמיה נשלחה ✓ (מספר #${ref}) · פותחים את הוואטסאפ של תום…`);
     goWa(link);
   });

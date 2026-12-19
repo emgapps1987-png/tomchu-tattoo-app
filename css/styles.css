@@ -670,3 +670,8 @@ h2.barred::before { background: var(--iri-v); }
 .dr-in .btn-iri{display:flex;align-items:center;min-height:52px;border:0;border-radius:999px;background:var(--iri);color:#fff;font-weight:800;font-size:1.05rem;text-decoration:none;cursor:pointer}
 .dr-in .btn-iri:disabled{opacity:.7}
 .dr-in .btn-ghost{display:flex;align-items:center;min-height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font-weight:700;font-size:1rem;cursor:pointer}
+/* כותרות ופסקאות מתחלקות לשורות מאוזנות, בלי מילה בודדת בשורה */
+h1, h2, h3 { text-wrap: balance; }
+p, .muted { text-wrap: pretty; }
+.btn { white-space: nowrap; }
+.home-tiles .btn { white-space: normal; }

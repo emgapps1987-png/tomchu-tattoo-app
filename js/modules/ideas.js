@@ -93,7 +93,7 @@ views.ideas = () => `
 <section class="screen" aria-labelledby="h">
   <div class="stack" style="gap:6px">
     <span class="kicker" style="color:var(--acc);font-weight:700;font-size:.9rem">מחפשים השראה?</span>
-    <h1 id="h">ספרו מה בראש – ונפתח לכם לוח רעיונות</h1>
+    <h1 id="h">ספרו מה בראש: ונפתח לכם לוח רעיונות</h1>
     <p class="muted">כותבים בעברית, במילים שלכם. אנחנו מתרגמים לשפה שפינטרסט מבין הכי טוב.</p>
   </div>
   <form id="idea-form" class="stack" novalidate>

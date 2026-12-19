@@ -92,7 +92,7 @@ function showInstallTip() {
       <strong>הוסיפו את Tomchu למסך הבית</strong>
       ${isIOS
         ? `<span>לוחצים על <span class="ios-share" aria-label="כפתור השיתוף"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v9h12v-9"/></svg></span> ואז על <b>"הוספה למסך הבית"</b></span>`
-        : '<span>כמו אפליקציה רגילה – בלחיצה אחת</span>'}
+        : '<span>כמו אפליקציה רגילה: בלחיצה אחת</span>'}
     </div>
     ${isIOS ? '' : '<button type="button" class="btn btn-primary btn-small" id="install-go">התקנה</button>'}
     <button type="button" class="icon-btn install-x" id="install-x" aria-label="סגירה"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;

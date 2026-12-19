@@ -33,7 +33,7 @@ views.done = (kind) => {
     return `
 <section class="screen done" aria-labelledby="h">
   <img src="assets/img/logo-dark.png" alt="">
-  <h1 id="h">${state.healthSent ? 'ההצהרה נשלחה – תודה!' : 'ההצהרה מוכנה – תודה!'}</h1>
+  <h1 id="h">${state.healthSent ? 'ההצהרה נשלחה: תודה!' : 'ההצהרה מוכנה: תודה!'}</h1>
   ${state.lastHealth && state.lastHealth.review ? `<p class="q-note q-${state.lastHealth.review}" style="text-align:right">${state.lastHealth.review === 'stop'
     ? 'בהצהרה יש פרט שבגללו ייתכן שלא נוכל לקעקע במועד שנקבע. תום תיצור איתך קשר לפני התור.'
     : 'בהצהרה יש פרטים שתום תעבור עליהם, וייתכן שתיצור איתך קשר לפני התור.'}</p>` : ''}
@@ -51,7 +51,7 @@ views.done = (kind) => {
 <section class="screen done" aria-labelledby="h">
   <span style="width:80px;height:80px;border-radius:50%;background:var(--pri-soft);color:var(--pri);display:flex;align-items:center;justify-content:center">${icon.check}</span>
   <h1 id="h">הפנייה מוכנה!</h1>
-  <p class="muted">${CONFIG.contactEndpoint ? 'הפנייה נשלחה. תום תחזור אליך בהקדם.' : 'וואטסאפ נפתח עם ההודעה – רק ללחוץ "שליחה". תום תחזור אליך בהקדם.'}</p>
+  <p class="muted">${CONFIG.contactEndpoint ? 'הפנייה נשלחה. תום תחזור אליך בהקדם.' : 'וואטסאפ נפתח עם ההודעה, רק ללחוץ "שליחה". תום תחזור אליך בהקדם.'}</p>
   ${state.lastContactText && !CONFIG.contactEndpoint ? `<a class="btn btn-primary" href="${waLink(state.lastContactText)}" target="_blank" rel="noopener">לא נפתח? לשליחה בוואטסאפ</a>` : ''}
   <a class="btn btn-outline" href="#/home">חזרה לבית</a>
 </section>`;

@@ -9,10 +9,10 @@ const careLoad = () => { try { const j = JSON.parse(store.get('tt-care') || 'nul
 const careSave = (j) => { if (j) store.set('tt-care', JSON.stringify(j)); else { try { localStorage.removeItem('tt-care'); } catch (e) {} } };
 const dayDiff = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 864e5);
 const carePhase = (i) => (i <= 0 ? 0 : i <= 3 ? 1 : i <= 14 ? 2 : i <= 29 ? 3 : 4);
-const CARE_HEAD = ['היום הראשון – שומרים על הכיסוי', 'שומרים על ניקיון', 'מגרד? זה סימן שהוא מחלים 💙', 'כמעט שם – בלי שמש ובלי מים עומדים'];
+const CARE_HEAD = ['היום הראשון: שומרים על הכיסוי', 'שומרים על ניקיון', 'מגרד? זה סימן שהוא מחלים 💙', 'כמעט שם: בלי שמש ובלי מים עומדים'];
 const careTasks = (i) => (i <= 14
-  ? [['שטיפה + משחה – בוקר', 'מים פושרים, סבון עדין, ייבוש בטפיחות'], ['שטיפה + משחה – צהריים', 'שכבה דקה בלבד'], ['שטיפה + משחה – ערב', 'ולא לגרד 😉']]
-  : [['קרם לחות בלי בישום', 'פעם–פעמיים ביום'], ['בלי שמש ישירה, ים, בריכה או ג׳קוזי', 'מקלחת רגילה – כן']]);
+  ? [['שטיפה + משחה: בוקר', 'מים פושרים, סבון עדין, ייבוש בטפיחות'], ['שטיפה + משחה: צהריים', 'שכבה דקה בלבד'], ['שטיפה + משחה: ערב', 'ולא לגרד 😉']]
+  : [['קרם לחות בלי בישום', 'פעם–פעמיים ביום'], ['בלי שמש ישירה, ים, בריכה או ג׳קוזי', 'מקלחת רגילה: כן']]);
 const careLN = () => (isNative && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
 
 async function careCancelReminders() {
@@ -36,12 +36,12 @@ async function careSchedule(j) {
       if (at.getTime() > now + 60000) list.push({ id, title, body, schedule: { at, allowWhileIdle: true } });
     };
     for (let i = 0; i <= 14; i++) {
-      add(7000 + i * 3, i, 9, tr('בוקר טוב! זמן לשטיפה 🫧'), `${tr('יום')} ${i + 1} – ${tr('– מים פושרים, ייבוש בטפיחות ושכבה דקה של משחה.').replace(/^– /, '')}`);
-      add(7001 + i * 3, i, 14, tr('שטיפה של הצהריים 🫧'), `${tr('יום')} ${i + 1} – ${tr('– שכבה דקה של משחה, וזהו.').replace(/^– /, '')}`);
-      add(7002 + i * 3, i, 20, tr('זמן לשטיפה של הערב 🫧'), `${tr('יום')} ${i + 1} – ${tr('– מים פושרים, ייבוש בטפיחות ומשחה. ולא לגרד 😉').replace(/^– /, '')}`);
+      add(7000 + i * 3, i, 9, tr('בוקר טוב! זמן לשטיפה 🫧'), `${tr('יום')} ${i + 1}, ${tr('– מים פושרים, ייבוש בטפיחות ושכבה דקה של משחה.').replace(/^– /, '')}`);
+      add(7001 + i * 3, i, 14, tr('שטיפה של הצהריים 🫧'), `${tr('יום')} ${i + 1}, ${tr('– שכבה דקה של משחה, וזהו.').replace(/^– /, '')}`);
+      add(7002 + i * 3, i, 20, tr('זמן לשטיפה של הערב 🫧'), `${tr('יום')} ${i + 1}, ${tr('– מים פושרים, ייבוש בטפיחות ומשחה. ולא לגרד 😉').replace(/^– /, '')}`);
     }
     add(7100, 15, 10, tr('שבועיים! הקילופים מאחורייך ✨'), tr('מהיום אפשר לעבור לקרם לחות. עוד שבועיים בלי שמש ובריכה.'));
-    add(7101, 30, 10, tr('הקעקוע החלים! 🏅'), tr('30 יום של שמירה – כל הכבוד. מעכשיו רק קרם הגנה בשמש.'));
+    add(7101, 30, 10, tr('הקעקוע החלים! 🏅'), tr('30 יום של שמירה, כל הכבוד. מעכשיו רק קרם הגנה בשמש.'));
     if (list.length) await P.schedule({ notifications: list });
     return true;
   } catch (e) { return false; }
@@ -87,13 +87,13 @@ function careJournal(j) {
   <div class="card stack care-done" style="gap:10px;text-align:center;align-items:center">
     <span style="font-size:44px" aria-hidden="true">🏅</span>
     <h2 style="margin:0">הקעקוע החלים!</h2>
-    <p class="muted" style="margin:0">30 יום של שמירה – כל הכבוד. מעכשיו רק קרם הגנה (SPF 50) בשמש, והוא יישאר חד לשנים.</p>
+    <p class="muted" style="margin:0">30 יום של שמירה, כל הכבוד. מעכשיו רק קרם הגנה (SPF 50) בשמש, והוא יישאר חד לשנים.</p>
     <a class="btn btn-primary" style="width:100%" href="${waLink('היי תום, הקעקוע החלים! הנה תמונה של התוצאה 🙂')}" target="_blank" rel="noopener">לשלוח לתום תמונה של התוצאה</a>
     <button type="button" class="btn btn-ghost" id="care-reset">לסיים את היומן</button>
   </div>`;
   const tasks = careTasks(i), done = (j.done && j.done[today]) || [], feel = (j.feel && j.feel[today]) || '';
   const pct = Math.min(100, Math.round((i + 1) / 30 * 100));
-  const feelMsg = { good: 'מעולה! ממשיכים ככה 💙', itch: 'גירוד וקילוף הם חלק טבעי מההחלמה. לא מגרדים ולא מקלפים – אפשר לטפוח קלות ולמרוח שכבה דקה של משחה.', odd: '' }[feel] || '';
+  const feelMsg = { good: 'מעולה! ממשיכים ככה 💙', itch: 'גירוד וקילוף הם חלק טבעי מההחלמה. לא מגרדים ולא מקלפים, אפשר לטפוח קלות ולמרוח שכבה דקה של משחה.', odd: '' }[feel] || '';
   return `
   <div class="care-top">
     <div class="care-ring" style="--p:${pct}%" role="img" aria-label="יום ${i + 1} מתוך 30"><div><b>${i + 1}</b><span>מתוך 30</span></div></div>
@@ -115,7 +115,7 @@ function careJournal(j) {
   </div>
   ${!careLN() && CONFIG.healthEndpoint && i <= 29 ? `<div class="card stack" style="gap:8px">
     <strong>תזכורות ביומן של הטלפון</strong>
-    <p class="muted" style="margin:0;font-size:.9rem">${i <= 14 ? 'מוסיפים ליומן (Apple / Google) תזכורות לשטיפה ומשחה – בוקר, צהריים וערב עד סוף השבועיים הראשונים, ותזכורת ליום שבו הקעקוע מחלים.' : 'מוסיפים ליומן (Apple / Google) תזכורת ליום שבו הקעקוע מחלים.'}</p>
+    <p class="muted" style="margin:0;font-size:.9rem">${i <= 14 ? 'מוסיפים ליומן (Apple / Google) תזכורות לשטיפה ומשחה, בוקר, צהריים וערב עד סוף השבועיים הראשונים, ותזכורת ליום שבו הקעקוע מחלים.' : 'מוסיפים ליומן (Apple / Google) תזכורת ליום שבו הקעקוע מחלים.'}</p>
     <a class="btn btn-outline" id="care-ics" href="${CONFIG.healthEndpoint}?action=ics&start=${j.start}" target="_blank" rel="noopener">להוסיף תזכורות ליומן</a>
     <p class="muted" style="margin:0;font-size:.82rem">באייפון: בחלון שנפתח לוחצים "הוסף הכול". במחשב ובאנדרואיד: פותחים את הקובץ שירד.</p>
   </div>` : ''}
@@ -151,7 +151,7 @@ binders.care = () => {
     date?.addEventListener('input', () => $$('[data-care-day]').forEach((x) => x.setAttribute('aria-pressed', 'false')));
     $('#care-go')?.addEventListener('click', async () => {
       const v = date.value, today = todayIso();
-      if (!/^\d{4}-\d\d-\d\d$/.test(v) || v > today) { err.textContent = 'בחרו תאריך – היום או יום קודם.'; err.hidden = false; return; }
+      if (!/^\d{4}-\d\d-\d\d$/.test(v) || v > today) { err.textContent = 'בחרו תאריך, היום או יום קודם.'; err.hidden = false; return; }
       const nj = { start: v, rem: !!($('#care-rem') && $('#care-rem').checked), done: {}, feel: {} };
       careSave(nj);
       if (nj.rem) { const ok = await careSchedule(nj); if (!ok) { nj.rem = false; careSave(nj); } }
@@ -172,7 +172,7 @@ binders.care = () => {
     const cur = careLoad(); if (!cur) return; const v = b.dataset.careFeel;
     cur.feel = { [today]: v }; careSave(cur);
     $$('[data-care-feel]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    const msg = { good: 'מעולה! ממשיכים ככה 💙', itch: 'גירוד וקילוף הם חלק טבעי מההחלמה. לא מגרדים ולא מקלפים – אפשר לטפוח קלות ולמרוח שכבה דקה של משחה.' }[v];
+    const msg = { good: 'מעולה! ממשיכים ככה 💙', itch: 'גירוד וקילוף הם חלק טבעי מההחלמה. לא מגרדים ולא מקלפים, אפשר לטפוח קלות ולמרוח שכבה דקה של משחה.' }[v];
     $('#care-feel-out').innerHTML = v === 'odd' ? careOdd() : `<p class="muted" style="margin:0">${msg}</p>`;
   }));
   $('#care-reset')?.addEventListener('click', async () => {

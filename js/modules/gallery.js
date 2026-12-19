@@ -15,7 +15,7 @@ views.gallery = () => {
 };
 function galleryItems() {
   const list = state.galf === 'all' ? WORKS : WORKS.filter((w) => w.tag === state.galf);
-  return list.map((w, i) => `<li class="g-in" data-id="${w.id}" style="--i:${i}"><button type="button" class="thumb-btn is-loading" data-photo="${w.id}" aria-label="${esc(w.alt)} – להגדלה">${spinner(40)}<img src="${w.src}" alt="" loading="lazy"><span class="badge">${w.badge || TAGS[w.tag]}</span></button></li>`).join('');
+  return list.map((w, i) => `<li class="g-in" data-id="${w.id}" style="--i:${i}"><button type="button" class="thumb-btn is-loading" data-photo="${w.id}" aria-label="${esc(w.alt)}, להגדלה">${spinner(40)}<img src="${w.src}" alt="" loading="lazy"><span class="badge">${w.badge || TAGS[w.tag]}</span></button></li>`).join('');
 }
 
 // ---------------------------------------------------------------------

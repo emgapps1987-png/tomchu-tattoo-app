@@ -64,7 +64,7 @@ function renderSketchOut(msg) {
   out.innerHTML = `
   <div class="stack" style="gap:12px">
     <div class="sk-frame">
-      ${sketchState.preview ? '<canvas id="sk-canvas" role="img" aria-label="טיוטת הסקיצה עם סימן מים"></canvas>' : '<p class="muted" style="padding:20px;text-align:center">הסקיצה נוצרה ונשמרה אצל תום. התצוגה המקדימה לא נטענה – אפשר לשלוח אותה לתום בכל זאת.</p>'}
+      ${sketchState.preview ? '<canvas id="sk-canvas" role="img" aria-label="טיוטת הסקיצה עם סימן מים"></canvas>' : '<p class="muted" style="padding:20px;text-align:center">הסקיצה נוצרה ונשמרה אצל תום. התצוגה המקדימה לא נטענה, אפשר לשלוח אותה לתום בכל זאת.</p>'}
       <span class="sk-badge">טיוטה</span>
     </div>
     <p class="muted" style="font-size:.88rem;margin:0">זו טיוטה בלבד. הגרסה המלאה נשלחת רק לתום, והיא תעצב ממנה את הקעקוע שלך.</p>
@@ -97,7 +97,7 @@ function renderSketchOut(msg) {
       if (!r.ok) throw new Error(r.error || '');
       $('#sk-send').outerHTML = '<div class="card"><p style="margin:0"><b>נשלח לתום ✓</b> היא תחזור אלייך בוואטסאפ.</p></div>';
       setTimeout(maybeAskPush, 1500);
-    } catch (err) { btn.disabled = false; btn.textContent = 'לשלוח לתום 💜'; announce(err.message || 'לא נשלח – נסו שוב'); const m = $('#sk-send .sk-err') || $('#sk-send').appendChild(Object.assign(document.createElement('p'), { className: 'sk-err' })); m.textContent = err.message || 'לא הצלחנו לשלוח כרגע. נסו שוב.'; }
+    } catch (err) { btn.disabled = false; btn.textContent = 'לשלוח לתום 💜'; announce(err.message || 'לא נשלח: נסו שוב'); const m = $('#sk-send .sk-err') || $('#sk-send').appendChild(Object.assign(document.createElement('p'), { className: 'sk-err' })); m.textContent = err.message || 'לא הצלחנו לשלוח כרגע. נסו שוב.'; }
   });
 }
 
@@ -124,10 +124,10 @@ binders.sketch = () => {
     try {
       const r = await (await postJson(CONFIG.healthEndpoint, { kind: 'sketch', idea, style: sketchState.style, place: sketchState.place, device: deviceId() })).json();
       if (r.left != null) sketchState.left = r.left;
-      if (!r.ok) { renderSketchOut(r.error || 'לא הצלחנו לצייר כרגע – נסו שוב'); return; }
+      if (!r.ok) { renderSketchOut(r.error || 'לא הצלחנו לצייר כרגע, נסו שוב'); return; }
       sketchState.id = r.id; sketchState.preview = r.preview || '';
       renderSketchOut();
-    } catch (err) { renderSketchOut('אין חיבור כרגע – נסו שוב בעוד רגע'); }
+    } catch (err) { renderSketchOut('אין חיבור כרגע: נסו שוב בעוד רגע'); }
     finally { sketchState.busy = false; const b2 = $('#sk-go'); if (b2) { b2.disabled = false; b2.textContent = '✨ צרו לי סקיצה'; } }
   });
 };

@@ -5,7 +5,7 @@ import { CONFIG } from '../content.js';
 
 views.contact = () => `
 <form class="screen" id="contact-form" novalidate aria-labelledby="h" style="gap:16px">
-  <div class="stack" style="gap:4px"><h1 id="h">פנייה לתום</h1><p class="muted">ספרו לי על הרעיון – אחזור אליכם בוואטסאפ.</p></div>
+  <div class="stack" style="gap:4px"><h1 id="h">פנייה לתום</h1><p class="muted">ספרו לי על הרעיון, אחזור אליכם בוואטסאפ.</p></div>
   ${dreidelPrize() ? `<div class="dr-chip">🎁 <span>סביבון חנוכה: ${esc(dreidelPrize())}<br><small class="muted">ההטבה תצורף לפנייה · בתוקף עד 31.12</small></span></div>` : ''}
   <div class="field"><label for="c-name">שם מלא <span class="req" aria-hidden="true">*</span></label>
     <input id="c-name" name="name" class="fld" type="text" autocomplete="name" required aria-describedby="c-name-err"><span class="err" id="c-name-err"></span></div>
@@ -27,7 +27,7 @@ views.contact = () => `
     <select id="c-when" name="when" class="fld">${['גמיש/ה', 'בוקר', 'צהריים', 'ערב'].map((o) => `<option value="${o}">${o}</option>`).join('')}</select></div>
   <div class="field"><label for="c-file">תמונות השראה (לא חובה)</label>
     <input id="c-file" name="files" class="fld" type="file" accept="image/*" multiple aria-describedby="c-file-hint">
-    <span class="hint" id="c-file-hint">בטלפון התמונות יצורפו להודעה. אם לא – אפשר לשלוח אותן בהמשך השיחה בוואטסאפ.</span></div>
+    <span class="hint" id="c-file-hint">בטלפון התמונות יצורפו להודעה. אם לא, אפשר לשלוח אותן בהמשך השיחה בוואטסאפ.</span></div>
   <button type="submit" class="btn btn-primary">שליחת הפנייה בוואטסאפ</button>
   <p class="hint" style="text-align:center">הפרטים נשלחים ישירות לתום ולא נשמרים באפליקציה.</p>
 </form>`;
@@ -71,7 +71,7 @@ binders.contact = () => {
       const imgs = []; for (const file of files.slice(0, 4)) { try { imgs.push(await shrinkImage(file)); } catch (e) {} }
       const ok = await sendPhotosToTom(imgs, { what: 'contact', ref, name: v.name.trim(), phone: v.phone.trim() });
       undo(); off();
-      state.lastContactText = text + (ok ? `\n(שלחתי ${imgs.length > 1 ? imgs.length + ' תמונות השראה' : 'תמונת השראה'} דרך האפליקציה – מספר #${ref})` : '\n(אשלח תמונות השראה כאן בצ׳אט)');
+      state.lastContactText = text + (ok ? `\n(שלחתי ${imgs.length > 1 ? imgs.length + ' תמונות השראה' : 'תמונת השראה'} דרך האפליקציה, מספר #${ref})` : '\n(אשלח תמונות השראה כאן בצ׳אט)');
       openExternal(waLink(state.lastContactText));
       state.contact = {}; location.hash = '#/done/contact';
       return;

@@ -32,7 +32,7 @@ function render() {
   }
   lastRoute = route; state.animNext = false;
   watchInkQuotes(main);
-  // הצהרת הבריאות והמאמרים – בעברית בלבד (מסמך משפטי / תוכן ארוך)
+  // הצהרת הבריאות והמאמרים, בעברית בלבד (מסמך משפטי / תוכן ארוך)
   const heOnly = LANG !== 'he' && (name === 'health' || name === 'articles' || name === 'article' || (name === 'done' && param === 'health'));
   if (heOnly) { const scr = main.firstElementChild; scr.setAttribute('data-i18n-skip', ''); scr.setAttribute('lang', 'he'); scr.setAttribute('dir', 'rtl');
     scr.insertAdjacentHTML('afterbegin', `<p class="lang-note" lang="${LANG}" dir="${langInfo.dir}">${word(name === 'health' || name === 'done' ? 'healthOnly' : 'articlesOnly')}</p>`); }

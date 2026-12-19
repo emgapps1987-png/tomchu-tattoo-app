@@ -47,7 +47,7 @@ function maybeShowPromo() {
   store.set('tt-promo-seen', p.id);
   const dlg = document.createElement('dialog');
   dlg.id = 'promo-dlg'; dlg.className = 'promo-dlg'; dlg.setAttribute('aria-labelledby', 'promo-t');
-  const wa = waLink(`היי תום, ראיתי באפליקציה את מבצע החודש – "${p.title}". אשמח לקבוע תור 🙂`);
+  const wa = waLink(`היי תום, ראיתי באפליקציה את מבצע החודש, "${p.title}". אשמח לקבוע תור 🙂`);
   dlg.innerHTML = `
     <div class="promo-media${p.image ? '' : ' no-img'}">
       ${p.image ? `<img src="${esc(p.image)}" alt="">` : '<img class="promo-logo" src="assets/img/logo-dark.png" alt="">'}

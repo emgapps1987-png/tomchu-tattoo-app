@@ -168,18 +168,18 @@ async function giftPage(code) {
     box.innerHTML = `${giftCard(g, 'gv-pending')}
       <div class="gift-status wait" role="status"><span class="dot" aria-hidden="true"></span><span>ממתין שתום תאשר את התשלום</span></div>
       <div class="card gift-paybox">
-        <span class="pay-step">שלב 1 – תשלום</span>
+        <span class="pay-step">שלב 1: תשלום</span>
         <p><span>מעבירים</span> <b dir="ltr">${nis(g.amount)}</b> <span>ב${pay}</span> <span>לתום גבע:</span></p>
-        ${payUrl ? `<a class="btn btn-gift" id="g-paylink" href="${esc(payUrl)}" target="_blank" rel="noopener">לתשלום ב${pay}</a><p class="hint">אם האפליקציה לא נפתחה – אפשר להעביר ידנית למספר:</p>` : ''}
+        ${payUrl ? `<a class="btn btn-gift" id="g-paylink" href="${esc(payUrl)}" target="_blank" rel="noopener">לתשלום ב${pay}</a><p class="hint">אם האפליקציה לא נפתחה, אפשר להעביר ידנית למספר:</p>` : ''}
         <div class="gift-num"><b dir="ltr">${CONFIG.phoneDisplay}</b><button type="button" class="btn btn-small btn-outline" id="g-copy">העתקת המספר</button></div>
         <p class="hint">כדאי לכתוב בהערה להעברה: שובר <span dir="ltr">${g.code}</span></p>
       </div>
       <div class="card gift-paybox">
-        <span class="pay-step">שלב 2 – אישור בוואטסאפ</span>
-        <a class="btn btn-wa" id="g-wa" href="#">שילמתי – לשלוח לתום בוואטסאפ</a>
-        <p class="hint">ההודעה נשלחת מהמספר שלך, וכך תום יודעת שהבקשה אמיתית. היא בודקת שהתשלום הגיע, מאשרת – והשובר נפתח כאן.</p>
+        <span class="pay-step">שלב 2: אישור בוואטסאפ</span>
+        <a class="btn btn-wa" id="g-wa" href="#">שילמתי: לשלוח לתום בוואטסאפ</a>
+        <p class="hint">ההודעה נשלחת מהמספר שלך, וכך תום יודעת שהבקשה אמיתית. היא בודקת שהתשלום הגיע, מאשרת, והשובר נפתח כאן.</p>
       </div>
-      <p class="muted">אפשר לסגור את האפליקציה ולחזור אחר כך – השובר שמור.</p>
+      <p class="muted">אפשר לסגור את האפליקציה ולחזור אחר כך, השובר שמור.</p>
       <button type="button" class="btn btn-outline" id="g-check">לבדוק אם השובר אושר</button>`;
     $('#g-paylink')?.addEventListener('click', (e) => { e.preventDefault(); openExternal(payUrl); });
     // ההודעה לתום נשלחת מהמספר האמיתי של הקונה – זה האימות, ובלי מיילים
@@ -210,7 +210,7 @@ async function giftPage(code) {
       <div class="stack" style="gap:10px">
         <button type="button" class="btn btn-wa" id="g-share">${toPhone ? 'שליחה בוואטסאפ למקבל/ת' : 'שליחת השובר'}</button>
         <button type="button" class="btn btn-outline" id="g-textonly">${toPhone ? 'שליחה כהודעה בלבד (בלי תמונה)' : 'שליחת קישור בוואטסאפ'}</button>
-        <p class="hint">השובר יוצא מהוואטסאפ שלך – עם תמונת השובר וקישור אליו.</p>
+        <p class="hint">השובר יוצא מהוואטסאפ שלך, עם תמונת השובר וקישור אליו.</p>
       </div>`;
     if (fresh) giftConfetti();
     const text = giftText(g);

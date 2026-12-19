@@ -86,7 +86,7 @@ async function openPushDialog() {
   dlg.innerHTML = on ? `
     <div class="promo-body">
       <h2 id="push-t" tabindex="-1">ההתראות פעילות 🔔</h2>
-      <p class="promo-text">תקבלו התראה כשיש מבצע חדש – בערך פעם בחודש. כדי לכבות: הגדרות הטלפון ← התראות ← Tomchu Tattoo.</p>
+      <p class="promo-text">תקבלו התראה כשיש מבצע חדש, בערך פעם בחודש. כדי לכבות: הגדרות הטלפון ← התראות ← Tomchu Tattoo.</p>
       <button type="button" class="btn btn-primary" id="push-no">סגירה</button>
     </div>` : blocked ? `
     <div class="promo-body">
@@ -97,7 +97,7 @@ async function openPushDialog() {
     </div>` : `
     <div class="promo-body">
       <h2 id="push-t" tabindex="-1">לשמוע ראשונים על מבצעים?</h2>
-      <p class="promo-text">תום שולחת התראה רק כשיש מבצע חדש – בערך פעם בחודש. בלי ספאם, ואפשר לכבות בכל רגע.</p>
+      <p class="promo-text">תום שולחת התראה רק כשיש מבצע חדש, בערך פעם בחודש. בלי ספאם, ואפשר לכבות בכל רגע.</p>
       <button type="button" class="btn btn-primary" id="push-yes">כן, תעדכנו אותי</button>
       <button type="button" class="btn btn-ghost" id="push-no">לא עכשיו</button>
     </div>`;

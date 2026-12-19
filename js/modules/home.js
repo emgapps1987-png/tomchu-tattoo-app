@@ -6,11 +6,11 @@ import { dreidelCard } from './dreidel.js';
 views.home = () => `
 <section class="screen" aria-labelledby="h">
   <div class="hero">
-    <img class="logo-dark" src="assets/img/logo-dark.png" alt="הלוגו של Tomchu Tattoo – יונק דבש צבעוני">
+    <img class="logo-dark" src="assets/img/logo-dark.png" alt="הלוגו של Tomchu Tattoo, יונק דבש צבעוני">
     <span class="feathers" aria-hidden="true"><span style="background:#22A55B"></span><span style="background:#1D93B5"></span><span style="background:#5B4BC4"></span><span style="background:#D41A5E"></span></span>
     <div class="stack">
       <h1 id="h">סטודיו לקעקועים עם נשמה</h1>
-      <p class="muted">Fine Line, ריאליזם ורעיונות משוגעים – בסטודיו שקט ואינטימי באלפי מנשה.</p>
+      <p class="muted">Fine Line, ריאליזם ורעיונות משוגעים, בסטודיו שקט ואינטימי באלפי מנשה.</p>
     </div>
   </div>
 
@@ -24,7 +24,7 @@ views.home = () => `
   </a>
 
   <div class="stack" style="gap:10px">
-    <a class="btn btn-primary" href="#/contact">${icon.pen} רוצה קעקוע – בואו נדבר</a>
+    <a class="btn btn-primary" href="#/contact">${icon.pen} רוצה קעקוע? בואו נדבר</a>
     <div class="home-tiles">
       <a class="btn btn-tint tint-teal" href="#/health"><span class="chip" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 27s-10-6.2-10-13.2A5.6 5.6 0 0 1 16 10.4a5.6 5.6 0 0 1 10 3.4C26 20.8 16 27 16 27z"/><path d="M8.5 16.5h4l1.6-3 2.6 6 1.8-3h5"/></svg></span><span>הצהרת בריאות</span></a>
       <a class="btn btn-tint tint-green" href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener"><span class="chip" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6.5 25.5l1.4-4.6A10 10 0 1 1 11 24.2z"/><path d="M12.6 11.8c.4 3.6 3.4 7 7.4 7.6l1.2-1.6-2.2-1.2-1 .9c-1.4-.6-2.6-1.8-3.2-3.2l.9-1-1.2-2.2z"/></svg></span><span>וואטסאפ לתום</span></a>
@@ -53,14 +53,14 @@ views.home = () => `
   <div class="card stack how">
     <h2>איך זה עובד?</h2>
     <ol class="how-list">
-      ${['שולחים פנייה עם הרעיון שלכם', 'נפגשים לקפה ומעצבים יחד סקיצה אישית', 'ממלאים הצהרת בריאות לפני התור', 'מתקעקעים – בלי לחץ של זמן'].map((t, i) => `<li><span class="n" style="background:${FEATHER[i].c}" aria-hidden="true">${i + 1}</span>${t}</li>`).join('')}
+      ${['שולחים פנייה עם הרעיון שלכם', 'נפגשים לקפה ומעצבים יחד סקיצה אישית', 'ממלאים הצהרת בריאות לפני התור', 'מתקעקעים: בלי לחץ של זמן'].map((t, i) => `<li><span class="n" style="background:${FEATHER[i].c}" aria-hidden="true">${i + 1}</span>${t}</li>`).join('')}
     </ol>
   </div>
 
   <div class="stack" style="gap:10px">
     <div class="section-head"><h2 class="barred" style="--bar:#1D93B5">מהעבודות שלי</h2><a class="link-btn" href="#/gallery">לכל העבודות</a></div>
     <ul class="hscroll">
-      ${WORKS.slice(0, 6).map((w, i) => `<li class="g-in" style="flex:0 0 140px;--i:${i}"><button type="button" class="thumb-btn framed" data-photo="${w.id}" style="width:140px;height:175px;--frame:${FEATHER[i % 4].c}" aria-label="${esc(w.alt)} – להגדלה"><img src="${w.src}" alt="" loading="lazy"></button></li>`).join('')}
+      ${WORKS.slice(0, 6).map((w, i) => `<li class="g-in" style="flex:0 0 140px;--i:${i}"><button type="button" class="thumb-btn framed" data-photo="${w.id}" style="width:140px;height:175px;--frame:${FEATHER[i % 4].c}" aria-label="${esc(w.alt)}, להגדלה"><img src="${w.src}" alt="" loading="lazy"></button></li>`).join('')}
     </ul>
   </div>
 
@@ -95,7 +95,7 @@ views.about = () => `
     <li><b>3</b><span>בנים: תאי, ניו וסאן</span></li>
   </ul>
   <div class="stack"><h2>קצת עליי</h2><p>אני בת 38, נשואה לאייל ואמא לשלושה בנים מדהימים. התשוקה שלי לציור הובילה אותי ליצור על נייר, על נעליים ועל כל חפץ אפשרי. עבורי, האמנות היא דרך לביטוי עצמי ולבריחה לעולם שבו הכל אפשרי.</p></div>
-  <div class="stack"><h2>למה קעקועים?</h2><p>קעקועים הם הרבה יותר מדיו על העור – הם סיפור חיים, זיכרון, ודרך לתת לנשמה לדבר. מאז הקעקוע הראשון שלי העולם הזה הפך לאהבה גדולה, וכל אחד מהקעקועים שלי מחזיק בתוכו רגע בזמן ותזכורת למסע שלי.</p></div>
+  <div class="stack"><h2>למה קעקועים?</h2><p>קעקועים הם הרבה יותר מדיו על העור. הם סיפור חיים, זיכרון, ודרך לתת לנשמה לדבר. מאז הקעקוע הראשון שלי העולם הזה הפך לאהבה גדולה, וכל אחד מהקעקועים שלי מחזיק בתוכו רגע בזמן ותזכורת למסע שלי.</p></div>
   <figure class="ink-quote">
     <span class="iq-ink" aria-hidden="true"><i style="--x:-8%;--y:4%;--c:#D41A5E"></i><i style="--x:30%;--y:-12%;--c:#5B4BC4"></i><i style="--x:64%;--y:14%;--c:#1D93B5"></i><i style="--x:8%;--y:52%;--c:#22A55B"></i><i style="--x:54%;--y:56%;--c:#A0179C"></i></span>
     <blockquote><p><span class="ln">"אצלי אין חוקים –</span><span class="ln">רק חלומות שמתגשמים."</span></p></blockquote>
@@ -104,17 +104,17 @@ views.about = () => `
   <div class="stack">
     <img src="assets/img/works/work10.jpg" alt="מקרוב: היד של תום עם מכונת הקעקוע" loading="lazy" style="width:100%;height:170px;border-radius:18px;object-fit:cover;margin-bottom:6px">
     <h2>איך אני עובדת</h2>
-    <p>לא צריך להגיע עם ציור מוכן. נשב יחד על כוס קפה, אקשיב לסיפור שלך, נבין איזה סגנון מרגש אותך – ואעצב סקיצה אישית שתהיה רק שלך. המטרה שלי: יצירה שתאהב/י גם בעוד 20 שנה.</p>
+    <p>לא צריך להגיע עם ציור מוכן. נשב יחד על כוס קפה, אקשיב לסיפור שלך, נבין איזה סגנון מרגש אותך, ואעצב סקיצה אישית שתהיה רק שלך. המטרה שלי: יצירה שתאהב/י גם בעוד 20 שנה.</p>
   </div>
-  <div class="stack"><h2>הסטודיו שלי</h2><p>מרחב שקט ואינטימי באלפי מנשה, במרחק נגיעה מכפר סבא, רעננה והוד השרון. מקום של יצירתיות, הקשבה ודיוק, עם חניה בחינם ואווירה רגועה. אין לחץ של זמן – אם צריך, עוצרים, נושמים, שותים משהו טעים וממשיכים כשנוח לך.</p></div>
-  <div class="stack"><h2>מה מרגש אותי במיוחד</h2><p>קעקועי כיסוי (Cover Up) וקעקועים על צלקות. יש משהו מרפא בלקחת זיכרון ישן או צלקת ולהפוך אותם למשהו חדש ויפה שמחזיר את הביטחון העצמי – זה המקום שבו אני מרגישה שליחות.</p></div>
+  <div class="stack"><h2>הסטודיו שלי</h2><p>מרחב שקט ואינטימי באלפי מנשה, במרחק נגיעה מכפר סבא, רעננה והוד השרון. מקום של יצירתיות, הקשבה ודיוק, עם חניה בחינם ואווירה רגועה. אין לחץ של זמן, אם צריך, עוצרים, נושמים, שותים משהו טעים וממשיכים כשנוח לך.</p></div>
+  <div class="stack"><h2>מה מרגש אותי במיוחד</h2><p>קעקועי כיסוי (Cover Up) וקעקועים על צלקות. יש משהו מרפא בלקחת זיכרון ישן או צלקת ולהפוך אותם למשהו חדש ויפה שמחזיר את הביטחון העצמי, זה המקום שבו אני מרגישה שליחות.</p></div>
   <div class="stack"><h2>הסגנונות שלי</h2><ul class="chips"><li>Fine Line</li><li>ריאליזם</li><li>קאבר וצלקות</li><li>סקיצה</li><li>עיצוב אישי</li></ul></div>
   <div class="stack">
     <h2>שאלות נפוצות</h2>
     ${FAQ.map((f) => `<details class="faq"><summary>${esc(f.q)}${icon.chev}</summary><p>${esc(f.a)}</p></details>`).join('')}
   </div>
   <div class="invite">
-    <p>אני מזמינה אותך לבוא, לשבת איתי על כוס קפה, לדבר, להרגיש – ולהפוך יחד את הסיפור שלך ליצירת אמנות שתלווה אותך תמיד.</p>
+    <p>אני מזמינה אותך לבוא, לשבת איתי על כוס קפה, לדבר, להרגיש, ולהפוך יחד את הסיפור שלך ליצירת אמנות שתלווה אותך תמיד.</p>
     <p style="font-weight:700;color:var(--pri)">מחכה לך באהבה בסטודיו, תום</p>
     <a class="btn btn-primary" href="#/contact">בואו נדבר על הקעקוע שלך</a>
   </div>

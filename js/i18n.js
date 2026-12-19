@@ -43,7 +43,7 @@ const W = {
 export const word = (k) => (W[k] && W[k][LANG]) || '';
 
 const PATTERNS = [
-  [/^(.+) – להגדלה$/, (m) => `${tr(m[1])} – ${word('enlarge')}`],
+  [/^(.+), להגדלה$/, (m) => `${tr(m[1])}, ${word('enlarge')}`],
   [/^(.+) · Tomchu Tattoo$/, (m) => `${tr(m[1])} · Tomchu Tattoo`],
   [/^יום (\d+) מתוך (\d+)$/, (m) => `${word('day')} ${m[1]} ${word('of')} ${m[2]}`],
   [/^יום (\d+) · (.+)$/, (m) => `${word('day')} ${m[1]} · ${tr(m[2])}`],
