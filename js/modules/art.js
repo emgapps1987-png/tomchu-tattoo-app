@@ -18,7 +18,7 @@ const ART = [
 
 const PALETTE = '<svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M16 4a12 12 0 1 0 0 24c1.6 0 2-1.4 1.2-2.6-.8-1.2 0-2.4 1.4-2.4H22a6 6 0 0 0 6-6C28 9.4 22.6 4 16 4z"/><circle cx="10" cy="14" r="1.6"/><circle cx="14" cy="9.5" r="1.6"/><circle cx="20" cy="9.5" r="1.6"/></svg>';
 
-export const artBanner = () => `<a class="art-banner" href="#/art"><span class="art-ink" aria-hidden="true"></span><img class="art-lg" src="assets/img/art/art-logo-160.webp" alt=""><span class="art-tx"><small class="art-new">חדש</small><b><span dir="ltr">Tomchu Art</span><br>ציורים של תום</b><span>ציורים למכירה וציור אישי בהזמנה</span></span><span aria-hidden="true">←</span></a>`;
+export const artBanner = () => `<a class="art-banner" href="#/art"><span class="art-ink" aria-hidden="true"></span><img class="art-lg" src="assets/img/art/art-logo-160.webp?v=2" alt=""><span class="art-tx"><small class="art-new">חדש</small><b><span dir="ltr">Tomchu Art</span><br>ציורים של תום</b><span>ציורים למכירה וציור אישי בהזמנה</span></span><span aria-hidden="true">←</span></a>`;
 
 const askLink = (t) => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(`היי תום, ראיתי באפליקציה את הציור "${t}" ואשמח לפרטים.`)}`;
 
