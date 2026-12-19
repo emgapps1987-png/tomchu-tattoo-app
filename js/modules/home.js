@@ -2,6 +2,7 @@ import { FEATHER, esc, icon, views } from './core.js';
 import { ARTICLES, CONFIG, FAQ, WORKS } from '../content.js';
 import { promoCard } from './promo.js';
 import { dreidelCard } from './dreidel.js';
+import { artBanner } from './art.js';
 
 views.home = () => `
 <section class="screen" aria-labelledby="h">
@@ -25,6 +26,7 @@ views.home = () => `
 
   <div class="stack" style="gap:10px">
     <a class="btn btn-primary" href="#/contact">${icon.pen} רוצה קעקוע? בואו נדבר</a>
+    ${artBanner()}
     <div class="home-tiles">
       <a class="btn btn-tint tint-teal" href="#/health"><span class="chip" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 27s-10-6.2-10-13.2A5.6 5.6 0 0 1 16 10.4a5.6 5.6 0 0 1 10 3.4C26 20.8 16 27 16 27z"/><path d="M8.5 16.5h4l1.6-3 2.6 6 1.8-3h5"/></svg></span><span>הצהרת בריאות</span></a>
       <a class="btn btn-tint tint-green" href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener"><span class="chip" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6.5 25.5l1.4-4.6A10 10 0 1 1 11 24.2z"/><path d="M12.6 11.8c.4 3.6 3.4 7 7.4 7.6l1.2-1.6-2.2-1.2-1 .9c-1.4-.6-2.6-1.8-3.2-3.2l.9-1-1.2-2.2z"/></svg></span><span>וואטסאפ לתום</span></a>

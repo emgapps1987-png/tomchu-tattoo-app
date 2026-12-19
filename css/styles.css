@@ -675,3 +675,22 @@ h1, h2, h3 { text-wrap: balance; }
 p, .muted { text-wrap: pretty; }
 .btn { white-space: nowrap; }
 .home-tiles .btn { white-space: normal; }
+/* Tomchu Art */
+.art-banner { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 18px; text-decoration: none; color: #F6F3F7; background: linear-gradient(#141218,#141218) padding-box, linear-gradient(120deg,#3FCFD9,#B07EEB,#F26A97) border-box; border: 2px solid transparent; }
+.art-ink { position: absolute; inset: 0; z-index: -1; pointer-events: none; filter: blur(2px); background: radial-gradient(60px 46px at 8% 20%,rgba(242,106,151,.55),transparent 70%),radial-gradient(90px 60px at 22% 95%,rgba(63,207,217,.45),transparent 70%),radial-gradient(70px 50px at 92% 85%,rgba(176,126,235,.5),transparent 70%),radial-gradient(40px 30px at 70% 8%,rgba(255,194,26,.35),transparent 70%),radial-gradient(26px 20px at 14% 60%,rgba(242,106,151,.6),transparent 70%),radial-gradient(18px 14px at 30% 30%,rgba(63,207,217,.6),transparent 70%); }
+.art-ic { width: 48px; height: 48px; flex: none; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 30% 30%,#F26A97,transparent 60%),radial-gradient(circle at 75% 70%,#3FCFD9,transparent 60%),#3b2a6b; }
+.art-tx { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.art-tx small { color: #3FCFD9; font-weight: 700; }
+.art-tx b { font-family: Rubik, sans-serif; font-size: 1.1rem; }
+.art-tx > span { color: #BAB2C0; font-size: .9rem; }
+.art-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.art-item { border-radius: 16px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); }
+.art-item img { width: 100%; aspect-ratio: 4/5; object-fit: cover; }
+.art-item .b { padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.art-empty { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 16px; border-radius: 16px; border: 1px dashed var(--fline); }
+.art-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 130px; padding: 16px; border: 1.5px dashed var(--fline); border-radius: 16px; text-align: center; color: var(--muted); cursor: pointer; }
+.art-drop input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.art-drop:focus-within { outline: 3px solid #3FCFD9; outline-offset: 3px; }
+.art-drop img { max-height: 200px; width: auto; border-radius: 12px; margin-inline: auto; }
+.art-steps { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 6px; }
+.art-grad { background: linear-gradient(120deg,#3FCFD9,#B07EEB,#F26A97); -webkit-background-clip: text; background-clip: text; color: transparent; }
