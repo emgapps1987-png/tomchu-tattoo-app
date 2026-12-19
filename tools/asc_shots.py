@@ -11,6 +11,8 @@ def api(method,path,body=None):
         print('ERR',method,path,e.code,e.read()[:600].decode()); return None
 mode=sys.argv[1] if len(sys.argv)>1 else 'explore'
 v=api('GET',f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5')
+for x in v['data']: print('state',x['attributes']['versionString'],x['attributes']['appStoreState'])
+if mode=='status': sys.exit(0)
 ver=[x for x in v['data'] if x['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','REJECTED')][0]
 print('version',ver['attributes']['versionString'],ver['attributes']['appStoreState'])
 locs=api('GET',f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")['data']
