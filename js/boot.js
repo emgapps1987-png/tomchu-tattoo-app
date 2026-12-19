@@ -20,3 +20,8 @@
       setTimeout(function () { if (!done) { done = true; root.classList.remove('intro-wait'); } }, 700);
     }
   })();
+
+// אייפון: מונע זום של כל הדף בצביטה (במציג התמונות ובהדמיה יש זום משלהם)
+document.addEventListener('gesturestart', function (e) {
+  if (!(e.target.closest && e.target.closest('.viewer-box, .try-stage'))) e.preventDefault();
+}, { passive: false });

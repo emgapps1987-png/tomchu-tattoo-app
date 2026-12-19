@@ -698,3 +698,6 @@ p, .muted { text-wrap: pretty; }
 .art-drop img { max-height: 200px; width: auto; border-radius: 12px; margin-inline: auto; }
 .art-steps { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 6px; }
 .art-grad { background: linear-gradient(120deg,#3FCFD9,#B07EEB,#F26A97); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* בלי זום של כל הדף בצביטה (אייפון מתעלם מ־user-scalable). לזום בתמונות יש מציג משלו; לטקסט גדול יש כפתור A+ */
+html, body { touch-action: pan-x pan-y; }
