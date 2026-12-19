@@ -703,3 +703,6 @@ p, .muted { text-wrap: pretty; }
 html, body { touch-action: pan-x pan-y; }
 .art-item .b { flex: 1; }
 .art-item .b .btn { margin-top: auto; width: 100%; min-height: 44px; padding: 6px 8px; font-size: .88rem; white-space: normal; line-height: 1.2; }
+.art-brand { font-size: .7rem; letter-spacing: .18em; opacity: .6; font-weight: 700; }
+.art-price { font-size: 1.15rem; font-weight: 800; background: linear-gradient(90deg,#f26a97,#a78bfa,#38bdf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.art-note { font-size: .8rem; opacity: .75; }
