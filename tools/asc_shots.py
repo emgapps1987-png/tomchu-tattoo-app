@@ -20,6 +20,15 @@ if mode=='cancel':  # משיכת הבקשה לבדיקה
         if s['attributes']['state'] in ('WAITING_FOR_REVIEW','IN_REVIEW','UNRESOLVED_ISSUES'):
             r=api('PATCH',f"/v1/reviewSubmissions/{s['id']}",{'data':{'type':'reviewSubmissions','id':s['id'],'attributes':{'canceled':True}}}); print('cancel',bool(r))
     sys.exit(0)
+if mode=='submit':  # שליחה לבדיקה (רק אחרי אישור)
+    ver=v['data'][0]
+    s=api('POST','/v1/reviewSubmissions',{'data':{'type':'reviewSubmissions','attributes':{'platform':'IOS'},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})
+    if not s:
+        subs=api('GET',f'/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&filter[state]=READY_FOR_REVIEW')['data']; sid=subs[0]['id']
+    else: sid=s['data']['id']
+    print('item',bool(api('POST','/v1/reviewSubmissionItems',{'data':{'type':'reviewSubmissionItems','relationships':{'reviewSubmission':{'data':{'type':'reviewSubmissions','id':sid}},'appStoreVersion':{'data':{'type':'appStoreVersions','id':ver['id']}}}}})))
+    r=api('PATCH',f'/v1/reviewSubmissions/{sid}',{'data':{'type':'reviewSubmissions','id':sid,'attributes':{'submitted':True}}}); print('submitted',r and r['data']['attributes']['state'])
+    sys.exit(0)
 if mode=='setbuild':  # שיוך הבילד האחרון לגרסה ועדכון מספר הגרסה
     ver=v['data'][0]
     b=api('GET',f'/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=1&include=preReleaseVersion')
