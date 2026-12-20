@@ -13,6 +13,22 @@ mode=sys.argv[1] if len(sys.argv)>1 else 'explore'
 v=api('GET',f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5')
 for x in v['data']: print('state',x['attributes']['versionString'],x['attributes']['appStoreState'])
 if mode=='status': sys.exit(0)
+if mode=='cancel':  # משיכת הבקשה לבדיקה
+    subs=api('GET',f'/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&limit=10')
+    for s in subs['data']:
+        print('sub',s['id'],s['attributes']['state'])
+        if s['attributes']['state'] in ('WAITING_FOR_REVIEW','IN_REVIEW','UNRESOLVED_ISSUES'):
+            r=api('PATCH',f"/v1/reviewSubmissions/{s['id']}",{'data':{'type':'reviewSubmissions','id':s['id'],'attributes':{'canceled':True}}}); print('cancel',bool(r))
+    sys.exit(0)
+if mode=='setbuild':  # שיוך הבילד האחרון לגרסה ועדכון מספר הגרסה
+    ver=v['data'][0]
+    b=api('GET',f'/v1/builds?filter[app]={APP}&sort=-uploadedDate&limit=1&include=preReleaseVersion')
+    bd=b['data'][0]; pv=b['included'][0]['attributes']['version']
+    print('build',bd['attributes']['version'],pv,bd['attributes']['processingState'],'ver',ver['attributes']['versionString'],ver['attributes']['appStoreState'])
+    if ver['attributes']['versionString']!=pv:
+        print('rename',bool(api('PATCH',f"/v1/appStoreVersions/{ver['id']}",{'data':{'type':'appStoreVersions','id':ver['id'],'attributes':{'versionString':pv}}})))
+    print('attach',api('PATCH',f"/v1/appStoreVersions/{ver['id']}/relationships/build",{'data':{'type':'builds','id':bd['id']}}) is not None)
+    sys.exit(0)
 ver=[x for x in v['data'] if x['attributes']['appStoreState'] in ('PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','REJECTED')][0]
 print('version',ver['attributes']['versionString'],ver['attributes']['appStoreState'])
 locs=api('GET',f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalizations")['data']
