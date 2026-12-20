@@ -1,0 +1,11 @@
+name: Server check
+# בדיקה ידנית שהשרת (Apps Script) עונה – בלי פעולות שמשנות משהו
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U='https://script.google.com/macros/s/AKfycbx8Fdjy-R1BFsbZRwoc3WbTqR8FzpORe76ot9fpKa5OLgF-ReHm8WbvalKR26HcqtckBw/exec'
+          for q in 'action=admok&t=abc' 'action=gift&code=TT-ENC2NG' 'action=promo' "admin=$(printf 'x%.0s' $(seq 48))&inapp=1"; do
+            echo "== $q"; curl -sL "$U?$q" | head -c 160 | sed 's/<[^>]*>/ /g'; echo; done
