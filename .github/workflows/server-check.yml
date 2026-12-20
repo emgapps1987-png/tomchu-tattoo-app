@@ -9,3 +9,4 @@ jobs:
           U='https://script.google.com/macros/s/AKfycbx8Fdjy-R1BFsbZRwoc3WbTqR8FzpORe76ot9fpKa5OLgF-ReHm8WbvalKR26HcqtckBw/exec'
           for q in 'action=admok&t=abc' 'action=gift&code=TT-ENC2NG' 'action=promo' "admin=$(printf 'x%.0s' $(seq 48))&inapp=1"; do
             echo "== $q"; curl -sL "$U?$q" | head -c 160 | sed 's/<[^>]*>/ /g'; echo; done
+          echo '== POST adm bad token'; curl -sL -H 'Content-Type: text/plain' -d '{"kind":"adm","token":"bad","op":"gifts"}' "$U" | head -c 120; echo

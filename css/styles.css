@@ -718,3 +718,19 @@ html, body { touch-action: pan-x pan-y; }
 .adm-alt { text-align: center; font-size: .85rem; }
 .linkish { background: none; border: 0; color: inherit; text-decoration: underline; font: inherit; padding: 4px; cursor: pointer; }
 .legal-links .staff-link { opacity: .55; }
+.adm-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.adm-stat { background: #16141a; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; }
+.adm-stat b { font-size: 1.7rem; background: linear-gradient(90deg,#f26a97,#a78bfa,#38bdf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.adm-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.adm-tab { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.adm-tab[aria-selected="true"] { background: #2a1f3a; border-color: #a78bfa; font-weight: 700; }
+.adm-item { background: #16141a; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.adm-item p { margin: 0; }
+.adm-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.adm-pill { font-size: .78rem; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.adm-pill.ok { background: #12352c; color: #5eead4; } .adm-pill.wa { background: #3a2c10; color: #fbbf24; } .adm-pill.bad { background: #3a1414; color: #f28b8b; } .adm-pill.mu { background: #26232b; color: #b3a8b6; }
+.adm-acts { display: flex; flex-direction: column; gap: 6px; }
+.adm-msg { font-weight: 700; min-height: 1.2em; }
+.adm-check { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.adm-check input { width: 22px; height: 22px; accent-color: #a78bfa; }
+.adm-pimg { max-width: 100%; border-radius: 12px; }

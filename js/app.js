@@ -17,7 +17,7 @@ import './modules/sketch.js';
 import './modules/tryon.js';
 import './modules/promo.js';
 import './modules/push.js';
+import './modules/admin.js';
 import './modules/main.js';
 import './modules/dreidel.js';
 import './modules/art.js';
-import './modules/admin.js';
