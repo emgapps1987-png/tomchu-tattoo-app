@@ -17,9 +17,11 @@ function watchInkQuotes(root) {
   qs.forEach((q) => io.observe(q));
 }
 
+let formRoute = '';
 function render() {
-  window.__ttFormStart = Date.now();
   const [rawName, param] = location.hash.replace(/^#\/?/, '').split('/');
+  // שעון הטופס מתאפס רק כשעוברים למסך אחר, לא בכל שלב בתוך אותו טופס (אחרת השרת חושב שזה בוט)
+  if (rawName !== formRoute) { formRoute = rawName; window.__ttFormStart = Date.now(); }
   const name = views[rawName] && (rawName !== 'sketch' || CONFIG.sketchEnabled) ? rawName : 'home';
   if (name === 'done' && param === 'health' && !state.lastHealth) { location.replace('#/health'); return; }
   const main = $('#main');

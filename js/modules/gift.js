@@ -129,7 +129,7 @@ binders.gift = (code) => {
     const undo = busy(btn, 'שומר את השובר…');
     try {
       const r = await postJson(CONFIG.healthEndpoint, { kind: 'gift', amount: parseInt(g.amt, 10), design: g.design, from: g.from.trim(), phone: g.phone, to: g.to.trim(), toPhone: g.send === 'them' ? g.toPhone : '', msg: g.msg.trim(), pay: g.pay }).then((x) => x.json());
-      if (!r.ok) throw new Error(r.error);
+      if (!r.ok || !r.code) throw new Error(r.error || 'no code');
       addMyGift(r.code);
       store.set('tt-gift-meta-' + r.code, JSON.stringify({ pay: g.pay, toPhone: g.send === 'them' ? g.toPhone : '' }));
       state.gift = giftNew();
