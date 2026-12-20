@@ -5,15 +5,15 @@ import { tr } from '../i18n.js';
 // Tomchu Art: ציורים של תום למכירה + הזמנת ציור אישי בוואטסאפ
 // כדי להוסיף ציור: { title, info, price, note, src } (src = נתיב תמונה בתיקיית assets/img/art)
 const ART = [
-  { title: 'WOW', info: '50×70 ס״מ', price: '1,200 ₪', note: '', src: 'assets/img/art/art-001-1200.webp' },
-  { title: 'פנדה-מוניום', info: '50×70 ס״מ', price: '1,200 ₪', note: '', src: 'assets/img/art/art-002-1200.webp' },
-  { title: 'Bubble Gum', info: '60×80 ס״מ', price: '1,500 ₪', note: 'כולל מסגרת', src: 'assets/img/art/art-003-1200.webp' },
-  { title: 'פרחים בשיער', info: '70×50 ס״מ', price: '1,200 ₪', note: '', src: 'assets/img/art/art-004-1200.webp' },
-  { title: 'כבשה שחורה #1: צחוק', info: '30×40 ס״מ', price: '500 ₪', note: '', src: 'assets/img/art/art-005-1200.webp' },
-  { title: 'כבשה שחורה #2: נמרה', info: '30×40 ס״מ', price: '500 ₪', note: '', src: 'assets/img/art/art-006-1200.webp' },
-  { title: 'כבשה שחורה #3: ורוד', info: '30×40 ס״מ', price: '500 ₪', note: '', src: 'assets/img/art/art-007-1200.webp' },
-  { title: 'דוקרני ומתוק', info: '50×70 ס״מ', price: '1,200 ₪', note: '', src: 'assets/img/art/art-008-1200.webp' },
-  { title: 'Shine', info: '37×82 ס״מ', price: '1,000 ₪', note: '', src: 'assets/img/art/art-009-1200.webp' },
+  { title: "WOW", info: '50×70 ס״מ · אקריליק על קנבס', price: "1,200 ₪", src: 'assets/img/art/art-001-1200.webp' },
+  { title: "פנדה-מוניום", info: '50×70 ס״מ · אקריליק על קנבס', price: "1,200 ₪", src: 'assets/img/art/art-002-1200.webp' },
+  { title: "Bubble Gum", info: '60×80 ס״מ · אקריליק על קנבס', price: "1,500 ₪ כולל מסגרת", src: 'assets/img/art/art-003-1200.webp' },
+  { title: "פרחים בשיער", info: '70×50 ס״מ · אקריליק על קנבס', price: "1,200 ₪", src: 'assets/img/art/art-004-1200.webp' },
+  { title: "כבשה שחורה #1: צחוק", info: '30×40 ס״מ · אקריליק על קנבס', price: "500 ₪", src: 'assets/img/art/art-005-1200.webp' },
+  { title: "כבשה שחורה #2: נמרה", info: '30×40 ס״מ · אקריליק על קנבס', price: "500 ₪", src: 'assets/img/art/art-006-1200.webp' },
+  { title: "כבשה שחורה #3: ורוד", info: '30×40 ס״מ · אקריליק על קנבס', price: "500 ₪", src: 'assets/img/art/art-007-1200.webp' },
+  { title: "דוקרני ומתוק", info: '50×70 ס״מ · אקריליק על קנבס', price: "1,200 ₪", src: 'assets/img/art/art-008-1200.webp' },
+  { title: "Shine", info: '37×82 ס״מ · אקריליק על קנבס', price: "1,000 ₪", src: 'assets/img/art/art-009-1200.webp' },
 ];
 
 const PALETTE = '<svg viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M16 4a12 12 0 1 0 0 24c1.6 0 2-1.4 1.2-2.6-.8-1.2 0-2.4 1.4-2.4H22a6 6 0 0 0 6-6C28 9.4 22.6 4 16 4z"/><circle cx="10" cy="14" r="1.6"/><circle cx="14" cy="9.5" r="1.6"/><circle cx="20" cy="9.5" r="1.6"/></svg>';
@@ -28,7 +28,7 @@ views.art = () => `
   <p class="muted">ציורים מקוריים שתום מציירת ביד. אפשר לקנות ציור קיים, או להזמין ציור שנוצר רק בשבילכם.</p></div>
 
   <div class="stack" style="gap:10px"><h2>ציורים למכירה</h2>
-  ${ART.length ? `<div class="art-grid">${ART.map((a) => `<div class="art-item"><button type="button" class="art-zoom" data-src="${esc(a.src)}"><img src="${esc(a.src)}" alt="${esc(a.title)}" loading="lazy"></button><div class="b"><small class="art-brand">TOMCHU</small><b dir="auto" style="text-align:right">${esc(a.title)}</b><span class="muted">${esc(a.info || '')}</span><span class="art-price">${esc(a.price || '')}</span>${a.note ? `<span class="art-note">${esc(a.note)}</span>` : ''}<a class="btn btn-tint" href="${askLink(a)}">לרכישה בוואטסאפ</a></div></div>`).join('')}</div>`
+  ${ART.length ? `<div class="art-grid">${ART.map((a) => `<div class="art-item"><button type="button" class="art-zoom" data-src="${esc(a.src)}"><img src="${esc(a.src)}" alt="${esc(a.title)}" loading="lazy"></button><div class="b"><span class="art-brand" dir="ltr">TOMCHU</span><b dir="auto" style="text-align:right">${esc(a.title)}</b><span class="muted">${esc(a.info || '')}</span><span class="art-price">${esc(a.price || '')}</span>${a.note ? `<span class="art-note">${esc(a.note)}</span>` : ''}<a class="btn btn-tint" href="${askLink(a)}">לרכישה בוואטסאפ</a></div></div>`).join('')}</div>`
     : `<div class="art-empty"><b>הציורים עולים בקרוב</b><span class="muted">בינתיים אפשר לשאול את תום אילו ציורים זמינים.</span><a class="btn btn-tint" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent('היי תום, אשמח לראות אילו ציורים זמינים למכירה.')}">לשאול בוואטסאפ</a></div>`}
   </div>
 

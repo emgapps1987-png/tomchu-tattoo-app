@@ -706,3 +706,5 @@ html, body { touch-action: pan-x pan-y; }
 .art-brand { font-size: .7rem; letter-spacing: .18em; opacity: .6; font-weight: 700; }
 .art-price { font-size: 1.15rem; font-weight: 800; background: linear-gradient(90deg,#f26a97,#a78bfa,#38bdf8); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .art-note { font-size: .8rem; opacity: .75; }
+.art-brand { align-self: flex-start; font-weight: 800; font-size: .7rem; letter-spacing: .18em; color: #3FCFD9; }
+.art-price { font-weight: 800; font-size: 1.05rem; background: linear-gradient(120deg,#3FCFD9,#B07EEB,#F26A97); -webkit-background-clip: text; background-clip: text; color: transparent; }
