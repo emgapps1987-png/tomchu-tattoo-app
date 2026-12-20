@@ -20,3 +20,4 @@ import './modules/push.js';
 import './modules/main.js';
 import './modules/dreidel.js';
 import './modules/art.js';
+import './modules/admin.js';

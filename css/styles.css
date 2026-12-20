@@ -708,3 +708,13 @@ html, body { touch-action: pan-x pan-y; }
 .art-note { font-size: .8rem; opacity: .75; }
 .art-brand { align-self: flex-start; font-weight: 800; font-size: .7rem; letter-spacing: .18em; color: #3FCFD9; }
 .art-price { font-weight: 800; font-size: 1.05rem; background: linear-gradient(120deg,#3FCFD9,#B07EEB,#F26A97); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.adm-head { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 12px; }
+.adm-card { background: var(--card, #16141a); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 18px; }
+.adm-err { color: #f28b8b; font-weight: 700; min-height: 1.2em; margin: 0; }
+.adm-note { text-align: center; font-size: .85rem; }
+.adm-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.adm-out { min-height: 40px; padding: 6px 14px; }
+.adm-frame { width: 100%; height: calc(100dvh - 230px); min-height: 480px; border: 0; border-radius: 16px; background: #0b0a0d; }
+.adm-alt { text-align: center; font-size: .85rem; }
+.linkish { background: none; border: 0; color: inherit; text-decoration: underline; font: inherit; padding: 4px; cursor: pointer; }
+.legal-links .staff-link { opacity: .55; }

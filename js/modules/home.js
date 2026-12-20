@@ -125,6 +125,6 @@ views.about = () => `
     <a class="btn btn-small soc soc-fb" href="${CONFIG.facebook}" target="_blank" rel="noopener">Facebook</a>
     <a class="btn btn-small soc soc-tt" href="${CONFIG.tiktok}" target="_blank" rel="noopener">TikTok</a>
   </div>
-  <p class="legal-links"><a href="#/accessibility">הצהרת נגישות</a> · <a href="privacy.html">מדיניות פרטיות</a></p>
+  <p class="legal-links"><a href="#/accessibility">הצהרת נגישות</a> · <a href="privacy.html">מדיניות פרטיות</a> · <a href="#/admin" class="staff-link">כניסת צוות</a></p>
 </section>`;
 
