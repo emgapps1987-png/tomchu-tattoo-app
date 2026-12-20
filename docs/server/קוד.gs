@@ -18,7 +18,7 @@
  * הכל נשאר בחשבון הגוגל של תום. הוראות התקנה: docs/google-apps-script.md
  */
 
-var SCRIPT_VERSION = 32; // 32: מחיקה אוטומטית של הצהרות אחרי 8 שנים
+var SCRIPT_VERSION = 33; // 33: כניסת מנהלת מהאפליקציה (סיסמה + קוד במייל)
 // 31: הגנה מפני שליחות מזויפות (טלפון מומצא, מכסה לטלפון, מלכודת רובוטים)
 // 30: סביבון חנוכה (action=dreidel) · 29: שוברים – אישור בדף הניהול במקום מייל · 28: שוברי מתנה · 2: שדות נוספים · 3: התרעות חריגים · 4: מבצע החודש · 5: התראות OneSignal · 6: תרגום לרעיונות מפינטרסט · 7: חיזוק אבטחה · 8: עזרה בכתיבה עם Gemini · 9: כתיבה ישירה עם Gemini API · 10: בחירת מודל אוטומטית · 11: Gemini מהיר · 12: flash-lite · 13: ניסיונות חוזרים · 14: רעיון מקורי (סקיצה ב־AI)
 var EMAIL_TO = 'TomchuTattoo@gmail.com';
@@ -68,6 +68,9 @@ function doPost(e) {
     var body = (e && e.postData && e.postData.contents) || '';
     if (body.length > MAX_BODY) return json_({ ok: false, error: 'too large' });
     var d = JSON.parse(body);
+    if (d.kind === 'admLogin') return admLogin_(d);
+    if (d.kind === 'admCode') return admCode_(d);
+    if (d.kind === 'admLogout') return admLogout_(d);
     if (d.kind === 'sketch') return sketchCreate_(d);
     if (d.kind === 'sketchSend') return sketchSend_(d);
     if (d.kind === 'sketchReport') return sketchReport_(d);
@@ -173,6 +176,7 @@ function doGet(e) {
   }
   if (p.action === 'ics') return careIcs_(String(p.start || ''));
   if (p.action === 'gift') return json_(giftPublic_(String(p.code || '')));
+  if (p.action === 'admok') return json_({ ok: isAdminToken_(p.t) });
   if (p.gift && p.admin) return giftAdmin_(String(p.gift), String(p['do'] || ''), String(p.admin));
   if (p.admin) {
     if (!isAdminKey_(p.admin)) return HtmlService.createHtmlOutput('<p dir="rtl" style="font-family:Arial;font-size:18px;padding:24px">אין גישה.</p>');
@@ -183,7 +187,7 @@ function doGet(e) {
     t.aiReady = !!PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY');
     return t.evaluate().setTitle('מבצע החודש – Tomchu')
       .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-      .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.DEFAULT);
+      .setXFrameOptionsMode(p.inapp ? HtmlService.XFrameOptionsMode.ALLOWALL : HtmlService.XFrameOptionsMode.DEFAULT);
   }
   return HtmlService.createHtmlOutput('<p dir="rtl" style="font-family:Arial">Tomchu Tattoo</p>');
 }

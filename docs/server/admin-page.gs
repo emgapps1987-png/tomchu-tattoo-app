@@ -65,6 +65,10 @@ var ADMIN_HTML_ = '<!doctype html><html lang="he" dir="rtl"><head><meta charset=
 '<div class="row"><input type="text" id="gv-code" dir="ltr" placeholder="TT-XXXXXX" aria-label="קוד שובר" style="text-transform:uppercase"><button class="sec" type="button" id="gv-find" style="padding:0 16px">חיפוש</button></div>' +
 '<div id="gv-list" aria-live="polite"><p class="muted">טוען…</p></div><p id="gv-msg" role="status" class="muted" style="margin:0"></p>' +
 '</section>' +
+'<section class="cur" aria-labelledby="hl-h" style="display:flex;flex-direction:column;gap:10px">' +
+'<h2 id="hl-h" style="margin:0;font-size:19px">🩺 הצהרות בריאות אחרונות</h2>' +
+'<div id="hl-list" aria-live="polite"><p class="muted">טוען…</p></div>' +
+'</section>' +
 '<h2 style="margin:8px 0 0;font-size:21px">מבצע החודש</h2>' +
 '<div id="current" class="cur" aria-live="polite"></div>' +
 '<form id="f" class="col" style="display:flex;flex-direction:column;gap:14px">' +
@@ -104,6 +108,9 @@ AI_JS_ +
 'google.script.run.withSuccessHandler(function(l){gvShow(l,$("gv-code").value);$("gv-msg").textContent={ok:"✔ השובר הופעל – הקונה יראה אותו פתוח באפליקציה",used:"✔ סומן שמומש",cancel:"השובר בוטל"}[a];}).withFailureHandler(function(err){b.disabled=false;$("gv-msg").textContent="שגיאה: "+err.message;}).giftAdminSet(KEY,c,a);});' +
 '$("gv-find").addEventListener("click",function(){gvShow(null,$("gv-code").value)});$("gv-code").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();gvShow(null,$("gv-code").value)}});' +
 'google.script.run.withSuccessHandler(function(l){gvShow(l)}).withFailureHandler(function(err){$("gv-list").innerHTML="";$("gv-msg").textContent="שגיאה: "+err.message;}).giftAdminList(KEY);' +
+'function hlShow(l){var el=$("hl-list");if(!l||!l.length){el.innerHTML="<p class=\\"muted\\">אין הצהרות עדיין.</p>";return;}' +
+'el.innerHTML=l.map(function(h){var c=/⛔/.test(h.status)?"#F28B8B":/⚠/.test(h.status)?"#F0B860":"#8FD3C8";return "<div class=\\"cur\\" style=\\"background:#17141A;display:flex;flex-direction:column;gap:4px\\"><div><b>"+gvEsc(h.name)+"</b> · <span style=\\"color:"+c+"\\">"+gvEsc(h.status)+"</span></div><div class=\\"muted\\">נשלחה "+gvEsc(h.when)+(h.date?" · קעקוע "+gvEsc(h.date):"")+(h.area?" · "+gvEsc(h.area):"")+"</div>"+(/^https:\\/\\/(drive|docs)\\.google\\.com\\//.test(h.pdf)?"<a class=\\"sec\\" style=\\"display:flex;align-items:center;justify-content:center;text-decoration:none\\" target=\\"_blank\\" rel=\\"noopener\\" href=\\""+gvEsc(h.pdf)+"\\">פתיחת ההצהרה (PDF)</a>":"")+"</div>"}).join("");}' +
+'google.script.run.withSuccessHandler(hlShow).withFailureHandler(function(err){$("hl-list").innerHTML="<p class=\\"muted\\">שגיאה בטעינה</p>";}).healthList(KEY);' +
 'showCur(CUR);if(CUR){$("title").value=CUR.title||"";$("text").value=CUR.text||"";$("until").value=CUR.until||"";}' +
 '$("img").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,1080/Math.max(im.width,im.height));var cv=document.createElement("canvas");cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);imgData=cv.toDataURL("image/jpeg",0.85);$("prev").src=imgData;$("prev").style.display="block";};im.src=r.result;};r.readAsDataURL(f);});' +
 '$("f").addEventListener("submit",function(e){e.preventDefault();var b=e.submitter||document.querySelector(".pri");b.disabled=true;$("msg").textContent="מפרסם…";' +

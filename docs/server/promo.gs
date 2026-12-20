@@ -32,7 +32,7 @@ function setupPromoAdmin() {
 
 function isAdminKey_(k) {
   var key = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
-  return !!key && String(k) === key;
+  return (!!key && String(k) === key) || isAdminToken_(k);
 }
 
 function currentPromo_() {

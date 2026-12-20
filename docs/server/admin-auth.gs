@@ -1,0 +1,101 @@
+/**
+ * Tomchu Tattoo – כניסת מנהלת מתוך האפליקציה
+ * שם משתמש + סיסמה, ואז קוד חד־פעמי למייל של הסטודיו. אחרי אישור הטלפון מקבל "מפתח מכשיר".
+ * הסיסמה נשמרת רק כגיבוב (hash) עם מלח, אף פעם לא כטקסט.
+ * חלק מסקריפט השרת. כל הקבצים בפרויקט חולקים את אותם משתנים ופונקציות.
+ */
+var ADM_USER_DEFAULT = 'tomchu';
+var ADM_MAX_FAILS = 5;            // ניסיונות שגויים עד נעילה
+var ADM_LOCK_SEC = 15 * 60;       // נעילה ל־15 דקות
+var ADM_CODE_SEC = 10 * 60;       // הקוד במייל תקף 10 דקות
+var ADM_TOKEN_DAYS = 180;         // הטלפון נשאר מחובר חצי שנה
+
+function admProps_() { return PropertiesService.getScriptProperties(); }
+function admHash_(s, salt) {
+  var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + s, Utilities.Charset.UTF_8);
+  for (var i = 0; i < 2000; i++) b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, b.concat(Utilities.newBlob(salt).getBytes()));
+  return Utilities.base64Encode(b);
+}
+function admRandom_(n) { var s = ''; while (s.length < n) s += Utilities.getUuid().replace(/-/g, ''); return s.slice(0, n); }
+function admLocked_() { return !!CacheService.getScriptCache().get('adm-lock'); }
+function admFail_() {
+  var c = CacheService.getScriptCache(), n = Number(c.get('adm-fails') || 0) + 1;
+  if (n >= ADM_MAX_FAILS) {
+    c.put('adm-lock', '1', ADM_LOCK_SEC); c.remove('adm-fails'); c.remove('adm-code');
+    try { MailApp.sendEmail({ to: EMAIL_TO, subject: '🔒 ניסיונות כניסה שגויים לאזור הניהול', htmlBody: '<p dir="rtl" style="font-family:Arial">היו ' + ADM_MAX_FAILS + ' ניסיונות כניסה שגויים לאזור הניהול באפליקציה. הכניסה ננעלה ל־15 דקות. אם זו לא את – אין צורך לעשות כלום.</p>', name: 'Tomchu Tattoo – אפליקציה' }); } catch (e) {}
+  } else c.put('adm-fails', String(n), ADM_LOCK_SEC);
+}
+function admSlow_() { Utilities.sleep(700 + Math.floor(Math.random() * 500)); }
+
+// שלב 1: שם משתמש וסיסמה (בפעם הראשונה – קביעת סיסמה)
+function admLogin_(d) {
+  admSlow_();
+  if (admLocked_()) return json_({ ok: false, error: 'locked' });
+  var P = admProps_(), user = String(d.user || '').trim().toLowerCase(), pass = String(d.pass || '');
+  var salt = P.getProperty('ADM_SALT'), stored = P.getProperty('ADM_PASS_HASH');
+  if (user !== (P.getProperty('ADM_USER') || ADM_USER_DEFAULT)) { admFail_(); return json_({ ok: false, error: 'bad' }); }
+  var pendingHash = '';
+  if (!stored) {
+    if (pass.length < 8) return json_({ ok: false, error: 'short' });
+    if (!salt) { salt = admRandom_(32); P.setProperty('ADM_SALT', salt); }
+    pendingHash = admHash_(pass, salt);            // תישמר רק אחרי אישור הקוד מהמייל
+  } else if (admHash_(pass, salt) !== stored) { admFail_(); return json_({ ok: false, error: 'bad' }); }
+  var code = String(Math.floor(100000 + Math.random() * 900000));
+  CacheService.getScriptCache().put('adm-code', JSON.stringify({ h: admHash_(code, salt), p: pendingHash, n: 0 }), ADM_CODE_SEC);
+  MailApp.sendEmail({
+    to: EMAIL_TO, subject: 'קוד כניסה לאזור הניהול: ' + code, name: 'Tomchu Tattoo – אפליקציה',
+    htmlBody: '<div dir="rtl" style="font-family:Arial;font-size:16px;line-height:1.6"><p>קוד הכניסה לאזור הניהול באפליקציה:</p>' +
+      '<p style="font-size:32px;font-weight:700;letter-spacing:6px;direction:ltr;text-align:right">' + code + '</p>' +
+      '<p>הקוד תקף ל־10 דקות ולשימוש אחד בלבד.<br>אם לא ניסית להיכנס עכשיו – לא להקליד אותו בשום מקום, ולספר לאייל.</p></div>'
+  });
+  return json_({ ok: true, first: !stored });
+}
+
+// שלב 2: הקוד מהמייל → מפתח מכשיר
+function admCode_(d) {
+  admSlow_();
+  if (admLocked_()) return json_({ ok: false, error: 'locked' });
+  var c = CacheService.getScriptCache(), raw = c.get('adm-code');
+  if (!raw) return json_({ ok: false, error: 'expired' });
+  var o = JSON.parse(raw), P = admProps_(), salt = P.getProperty('ADM_SALT');
+  if (admHash_(String(d.code || '').replace(/\D/g, ''), salt) !== o.h) {
+    o.n++; if (o.n >= 3) c.remove('adm-code'); else c.put('adm-code', JSON.stringify(o), ADM_CODE_SEC);
+    admFail_(); return json_({ ok: false, error: o.n >= 3 ? 'expired' : 'bad' });
+  }
+  c.remove('adm-code'); c.remove('adm-fails');
+  if (o.p && !P.getProperty('ADM_PASS_HASH')) P.setProperty('ADM_PASS_HASH', o.p);
+  var token = admRandom_(48), list = admTokens_();
+  list = list.filter(function (t) { return t.e > Date.now(); }).slice(-4);   // עד 5 מכשירים
+  list.push({ h: admHash_(token, salt), e: Date.now() + ADM_TOKEN_DAYS * 864e5, d: String(d.device || '').slice(0, 60) });
+  P.setProperty('ADM_TOKENS', JSON.stringify(list));
+  return json_({ ok: true, token: token });
+}
+
+function admTokens_() { try { return JSON.parse(admProps_().getProperty('ADM_TOKENS') || '[]'); } catch (e) { return []; } }
+function isAdminToken_(t) {
+  t = String(t || ''); if (t.length !== 48) return false;
+  var salt = admProps_().getProperty('ADM_SALT'); if (!salt) return false;
+  var h = admHash_(t, salt);
+  return admTokens_().some(function (x) { return x.h === h && x.e > Date.now(); });
+}
+function admLogout_(d) {
+  var t = String(d.token || ''), salt = admProps_().getProperty('ADM_SALT');
+  if (salt && t) { var h = admHash_(t, salt); admProps_().setProperty('ADM_TOKENS', JSON.stringify(admTokens_().filter(function (x) { return x.h !== h; }))); }
+  return json_({ ok: true });
+}
+
+// הצהרות בריאות אחרונות – לאזור הניהול
+function healthList(key) {
+  if (!isAdminKey_(key)) throw new Error('אין גישה');
+  var files = DriveApp.getFilesByType(MimeType.GOOGLE_SHEETS), file = null;
+  while (files.hasNext()) { var f = files.next(); if (f.getName() === SHEET_NAME && !f.isTrashed()) { file = f; break; } }
+  if (!file) return [];
+  var sh = SpreadsheetApp.open(file).getSheets()[0], n = sh.getLastRow();
+  if (n < 2) return [];
+  var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], from = Math.max(2, n - 29);
+  var rows = sh.getRange(from, 1, n - from + 1, head.length).getDisplayValues();
+  var col = function (name) { return head.indexOf(name); };
+  return rows.reverse().map(function (r) {
+    return { when: r[0], status: r[1], name: r[2], phone: r[col('טלפון')] || '', date: r[col('תאריך קעקוע')] || '', area: r[col('אזור')] || '', pdf: r[col('קובץ PDF')] || '' };
+  });
+}
