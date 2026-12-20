@@ -18,7 +18,7 @@
  * הכל נשאר בחשבון הגוגל של תום. הוראות התקנה: docs/google-apps-script.md
  */
 
-var SCRIPT_VERSION = 33; // 33: כניסת מנהלת מהאפליקציה (סיסמה + קוד במייל)
+var SCRIPT_VERSION = 34; // 34: אזור ניהול מלא בתוך האפליקציה · 33: כניסת מנהלת מהאפליקציה (סיסמה + קוד במייל)
 // 31: הגנה מפני שליחות מזויפות (טלפון מומצא, מכסה לטלפון, מלכודת רובוטים)
 // 30: סביבון חנוכה (action=dreidel) · 29: שוברים – אישור בדף הניהול במקום מייל · 28: שוברי מתנה · 2: שדות נוספים · 3: התרעות חריגים · 4: מבצע החודש · 5: התראות OneSignal · 6: תרגום לרעיונות מפינטרסט · 7: חיזוק אבטחה · 8: עזרה בכתיבה עם Gemini · 9: כתיבה ישירה עם Gemini API · 10: בחירת מודל אוטומטית · 11: Gemini מהיר · 12: flash-lite · 13: ניסיונות חוזרים · 14: רעיון מקורי (סקיצה ב־AI)
 var EMAIL_TO = 'TomchuTattoo@gmail.com';
@@ -71,6 +71,7 @@ function doPost(e) {
     if (d.kind === 'admLogin') return admLogin_(d);
     if (d.kind === 'admCode') return admCode_(d);
     if (d.kind === 'admLogout') return admLogout_(d);
+    if (d.kind === 'adm') return admApi_(d);
     if (d.kind === 'sketch') return sketchCreate_(d);
     if (d.kind === 'sketchSend') return sketchSend_(d);
     if (d.kind === 'sketchReport') return sketchReport_(d);

@@ -99,3 +99,23 @@ function healthList(key) {
     return { when: r[0], status: r[1], name: r[2], phone: r[col('טלפון')] || '', date: r[col('תאריך קעקוע')] || '', area: r[col('אזור')] || '', pdf: r[col('קובץ PDF')] || '' };
   });
 }
+
+// אזור הניהול בתוך האפליקציה: כל הפעולות עם מפתח המכשיר (בלי דף HTML של גוגל)
+function admApi_(d) {
+  try {
+    var t = String(d.token || '');
+    if (!isAdminToken_(t)) return json_({ ok: false, error: 'auth' });
+    var r;
+    switch (d.op) {
+      case 'gifts': r = giftAdminList(t); break;
+      case 'gift': r = giftAdminSet(t, String(d.code || ''), String(d.act || '')); break;
+      case 'health': r = healthList(t); break;
+      case 'promo': r = currentPromo_() || null; break;
+      case 'savePromo': r = savePromo(t, d.data || {}); break;
+      case 'endPromo': r = endPromo(t); break;
+      case 'ai': r = aiWrite(t, d.data || {}); break;
+      default: return json_({ ok: false, error: 'unknown op' });
+    }
+    return json_({ ok: true, data: r });
+  } catch (err) { return json_({ ok: false, error: String(err && err.message || err) }); }
+}
