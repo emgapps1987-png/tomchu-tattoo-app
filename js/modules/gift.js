@@ -146,8 +146,12 @@ async function giftPage(code) {
   const box = $('#gift-page'); if (!box) return;
   code = String(code).toUpperCase();
   let g;
-  try { g = await fetch(`${CONFIG.healthEndpoint}?action=gift&code=${encodeURIComponent(code)}`).then((r) => r.json()); } catch (e) { g = { ok: false, net: true }; }
-  if (!$('#gift-page') || !location.hash.includes(code)) return; // עברו מסך בינתיים
+  for (let i = 0; i < 2 && !(g && !g.net); i++) {
+    const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 15000);
+    try { g = await fetch(`${CONFIG.healthEndpoint}?action=gift&code=${encodeURIComponent(code)}&t=${Date.now()}`, { signal: ac.signal, cache: 'no-store' }).then((r) => r.json()); } catch (e) { g = { ok: false, net: true }; }
+    clearTimeout(to);
+  }
+  if (!$('#gift-page') || !decodeURIComponent(location.hash).toUpperCase().includes(code)) return; // עברו מסך בינתיים
   const mine = myGifts().includes(code);
   const meta = (() => { try { return JSON.parse(store.get('tt-gift-meta-' + code) || '{}'); } catch (e) { return {}; } })();
   const book = waLink(`היי תום, יש לי שובר מתנה ${code} ואשמח לקבוע תור לקעקוע 🙂`);
