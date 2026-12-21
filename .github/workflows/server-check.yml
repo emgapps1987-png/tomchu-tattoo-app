@@ -1,12 +1,23 @@
 name: Server check
-# בדיקה ידנית שהשרת (Apps Script) עונה – בלי פעולות שמשנות משהו
+# בדיקת תקינות: האתר/האפליקציה והשרת (Apps Script). בלי פעולות שמשנות משהו.
 on: workflow_dispatch
 jobs:
   check:
     runs-on: ubuntu-latest
     steps:
       - run: |
+          set +e
           U='https://script.google.com/macros/s/AKfycbx8Fdjy-R1BFsbZRwoc3WbTqR8FzpORe76ot9fpKa5OLgF-ReHm8WbvalKR26HcqtckBw/exec'
-          for q in 'action=admok&t=abc' 'action=gift&code=TT-ENC2NG' 'action=promo' "admin=$(printf 'x%.0s' $(seq 48))&inapp=1"; do
-            echo "== $q"; curl -sL "$U?$q" | head -c 160 | sed 's/<[^>]*>/ /g'; echo; done
-          echo '== POST adm bad token'; curl -sL -H 'Content-Type: text/plain' -d '{"kind":"adm","token":"bad","op":"gifts"}' "$U" | head -c 120; echo
+          S='https://emgapps1987-png.github.io/tomchu-tattoo-app/'
+          FAIL=0
+          chk() { # name, body, expected substring
+            if printf '%s' "$2" | grep -q "$3"; then echo "OK   $1"; else echo "FAIL $1 :: $(printf '%s' "$2" | head -c 160)"; FAIL=1; fi; }
+          chk 'site index'      "$(curl -sL --max-time 30 "$S")" 'Tomchu'
+          chk 'site app.js'     "$(curl -sL --max-time 30 "${S}js/app.js")" 'import'
+          chk 'site sw.js'      "$(curl -sL --max-time 30 "${S}sw.js")" 'VERSION'
+          chk 'server gift'     "$(curl -sL --max-time 60 "$U?action=gift&code=TT-ENC2NG")" '"ok":true'
+          chk 'server promo'    "$(curl -sL --max-time 60 "$U?action=promo")" '"ok":true'
+          chk 'server admok'    "$(curl -sL --max-time 60 "$U?action=admok&t=abc")" '"ok":false'
+          chk 'server adm auth' "$(curl -sL --max-time 60 -H 'Content-Type: text/plain' -d '{"kind":"adm","token":"bad","op":"gifts"}' "$U")" '"error":"auth"'
+          echo "RESULT=$([ $FAIL = 0 ] && echo PASS || echo FAIL)"
+          exit $FAIL
