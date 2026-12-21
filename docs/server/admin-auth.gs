@@ -40,7 +40,7 @@ function admLogin_(d) {
     if (!salt) { salt = admRandom_(32); P.setProperty('ADM_SALT', salt); }
     pendingHash = admHash_(pass, salt);            // תישמר רק אחרי אישור הקוד מהמייל
   } else if (admHash_(pass, salt) !== stored) { admFail_(); return json_({ ok: false, error: 'bad' }); }
-  var code = String(Math.floor(100000 + Math.random() * 900000));
+  var code = String(100000 + parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 12), 16) % 900000);   // UUID = אקראיות קריפטוגרפית
   CacheService.getScriptCache().put('adm-code', JSON.stringify({ h: admHash_(code, salt), p: pendingHash, n: 0 }), ADM_CODE_SEC);
   MailApp.sendEmail({
     to: EMAIL_TO, subject: 'קוד כניסה לאזור הניהול: ' + code, name: 'Tomchu Tattoo – אפליקציה',
