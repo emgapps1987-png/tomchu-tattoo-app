@@ -126,5 +126,6 @@ views.about = () => `
     <a class="btn btn-small soc soc-tt" href="${CONFIG.tiktok}" target="_blank" rel="noopener">TikTok</a>
   </div>
   <p class="legal-links"><a href="#/accessibility">הצהרת נגישות</a> · <a href="privacy.html">מדיניות פרטיות</a> · <a href="#/admin" class="staff-link">כניסת צוות</a></p>
+  <p class="built-by" dir="ltr"><span>Built by</span><img src="assets/img/emg-apps.png" width="30" height="30" alt="EMG Apps"></p>
 </section>`;
 
