@@ -36,6 +36,9 @@ export const CONFIG = {
 export const TAGS = { fine: 'קו עדין', sketch: 'סקיצה', color: 'צבע', studio: 'בסטודיו', place: 'הסטודיו שלי', ba: 'לפני ואחרי' };
 
 export const WORKS = [
+  { id: 'w56', src: 'assets/img/works/work56.jpg', tag: 'fine', alt: "סוסון ים, כוכב ים וצדף עם בועות קטנות, בקו עדין על פנים הזרוע" },
+  { id: 'w54', src: 'assets/img/works/work54.jpg', tag: 'fine', alt: "שני קעקועים תואמים בקו עדין של דמויות מצוירות, על שתי אמות" },
+  { id: 'w55', src: 'assets/img/works/work55.jpg', tag: 'fine', alt: "זוג מתנשק בידיים שלובות, עם קעקועים קטנים תואמים של אותיות בעברית" },
   { id: 'w53', src: 'assets/img/works/work53.jpg', tag: 'fine', alt: "ענף עלים מטפס על הזרוע והכתף, בקו עדין והצללות נקודות" },
   { id: 'w52', src: 'assets/img/works/work52.jpg', tag: 'fine', alt: "ענף פרחים עדין על עצם הבריח והכתף, בקו עדין והצללות נקודות" },
   { id: 'w51', src: 'assets/img/works/work51.jpg', tag: 'fine', alt: "לוגו של קובי בראיינט ממולא בהצללות נקודות עם המספרים 8 ו-24 והכיתוב The most important things don't come easy, על השוק" },
