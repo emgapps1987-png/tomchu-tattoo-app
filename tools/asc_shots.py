@@ -13,6 +13,20 @@ mode=sys.argv[1] if len(sys.argv)>1 else 'explore'
 v=api('GET',f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5')
 for x in v['data']: print('state',x['attributes']['versionString'],x['attributes']['appStoreState'])
 if mode=='status': sys.exit(0)
+if mode=='newversion':  # גרסת עדכון חדשה + "מה חדש" + הערות לבודק
+    cur=v['data'][0]
+    if cur['attributes']['appStoreState'] in ('READY_FOR_SALE','READY_FOR_DISTRIBUTION'):
+        r=api('POST','/v1/appStoreVersions',{'data':{'type':'appStoreVersions','attributes':{'platform':'IOS','versionString':'1.0.99'},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})
+        cur=r['data']; print('created',cur['id'])
+    vid=cur['id']
+    locs=api('GET',f'/v1/appStoreVersions/{vid}/appStoreVersionLocalizations')['data']
+    for l in locs:
+        print('loc',l['attributes']['locale'],bool(api('PATCH',f"/v1/appStoreVersionLocalizations/{l['id']}",{'data':{'type':'appStoreVersionLocalizations','id':l['id'],'attributes':{'whatsNew':os.environ.get('WHATS_NEW','שיפורים ותיקונים')}}})))
+    rd=api('GET',f'/v1/appStoreVersions/{vid}/appStoreReviewDetail')
+    if rd and rd.get('data'):
+        print('old notes:',(rd['data']['attributes'].get('notes') or '')[:400])
+        print('notes',bool(api('PATCH',f"/v1/appStoreReviewDetails/{rd['data']['id']}",{'data':{'type':'appStoreReviewDetails','id':rd['data']['id'],'attributes':{'notes':os.environ.get('REVIEW_NOTES','')}}})))
+    sys.exit(0)
 if mode=='cancel':  # משיכת הבקשה לבדיקה
     subs=api('GET',f'/v1/reviewSubmissions?filter[app]={APP}&filter[platform]=IOS&limit=10')
     for s in subs['data']:

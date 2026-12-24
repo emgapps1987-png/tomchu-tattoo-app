@@ -16,6 +16,8 @@ jobs:
       - run: pip install -q pyjwt cryptography
       - name: Run
         env:
+          WHATS_NEW: "אזור ניהול חדש לצוות הסטודיו, שיפורים בשוברי המתנה ובדף Tomchu Art, ותיקונים קטנים."
+          REVIEW_NOTES: "No sign-in is required to use the app. All customer features (gallery, health declaration form, gift vouchers, aftercare tracker, AI sketch ideas) are available without an account.\n\nNEW IN THIS VERSION – Staff area: at the bottom of the 'Tom' tab there is a small 'Staff login' link (כניסת צוות). It is for the studio owner only (to approve gift-voucher payments, mark vouchers as redeemed, view submitted health declarations and update the monthly promotion). Sign-in uses a password plus a one-time code sent to the studio's email, so it cannot be used by reviewers or customers, and it is not needed to review any customer-facing feature. If you need a walkthrough, contact TomchuTattoo@gmail.com.\n\nGift vouchers are for an in-person tattoo service at the studio and are paid directly to the studio (Bit/PayBox), not digital content."
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
