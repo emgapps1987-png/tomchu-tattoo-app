@@ -13,9 +13,15 @@ mode=sys.argv[1] if len(sys.argv)>1 else 'explore'
 v=api('GET',f'/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5')
 for x in v['data']: print('state',x['attributes']['versionString'],x['attributes']['appStoreState'])
 if mode=='status': sys.exit(0)
+if mode=='setnotes':  # עדכון הערות לבודק בגרסה הנוכחית בלבד
+    rd=api('GET',f"/v1/appStoreVersions/{v['data'][0]['id']}/appStoreReviewDetail")
+    print('notes',bool(api('PATCH',f"/v1/appStoreReviewDetails/{rd['data']['id']}",{'data':{'type':'appStoreReviewDetails','id':rd['data']['id'],'attributes':{'notes':os.environ['NOTES_CURRENT']}}})))
+    sys.exit(0)
 if mode=='newversion':  # גרסת עדכון חדשה + "מה חדש" + הערות לבודק
     cur=v['data'][0]
-    if cur['attributes']['appStoreState'] in ('READY_FOR_SALE','READY_FOR_DISTRIBUTION'):
+    if cur['attributes']['appStoreState'] not in ('READY_FOR_SALE','READY_FOR_DISTRIBUTION','PREPARE_FOR_SUBMISSION'):
+        print('current version is', cur['attributes']['appStoreState'], '- not touching it'); sys.exit(1)
+    if cur['attributes']['appStoreState'] != 'PREPARE_FOR_SUBMISSION':
         r=api('POST','/v1/appStoreVersions',{'data':{'type':'appStoreVersions','attributes':{'platform':'IOS','versionString':'1.0.99'},'relationships':{'app':{'data':{'type':'apps','id':APP}}}}})
         cur=r['data']; print('created',cur['id'])
     vid=cur['id']
