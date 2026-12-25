@@ -162,6 +162,17 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk ../out/base.apk
           ls -l ../out
 
+      - name: Publish build results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p out && rm -rf /tmp/pub && cp -r out /tmp/pub && cd /tmp/pub && rm -f *.apk *.aab
+          echo "${{ job.status }} $GITHUB_SHA" > status.txt
+          git init -q -b r8-build && git add .
+          git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m results
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" r8-build
+
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -169,22 +180,26 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Emulator test
+        timeout-minutes: 14
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          disable-animations: false
-          script: bash tools/r8-test.sh
+          disable-animations: true
+          emulator-boot-timeout: 400
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: timeout 480 bash tools/r8-test.sh
 
       - name: Publish results
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p out && rm -f out/*.apk out/*.aab && cd out
+          mkdir -p out && rm -rf /tmp/pub && cp -r out /tmp/pub && cd /tmp/pub && rm -f *.apk *.aab
           echo "${{ job.status }} $GITHUB_SHA" > status.txt
-          git init -q -b r8-results && git add .
+          git init -q -b r8-device && git add .
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m results
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" r8-results
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" r8-device

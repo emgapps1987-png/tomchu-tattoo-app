@@ -1,6 +1,8 @@
 #!/bin/bash
 # מתקין את שתי הגרסאות (עם ובלי דחיסה) ומפעיל בהן את אותן פעולות
 P=com.tomchutattoo.app
+set -x; exec > >(tee out/device-run.log) 2>&1
+adb() { timeout 60 /usr/bin/env adb "$@"; }
 for v in base r8; do
   adb uninstall $P >/dev/null 2>&1
   adb install out/$v.apk | tail -1
