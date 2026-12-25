@@ -30,7 +30,8 @@ jobs:
 
       # רק לבדיקה: מאפשר לבדוק את התוספים מבחוץ
       - name: Debuggable WebView (test only)
-        run: sed -i 's/"webContentsDebuggingEnabled": false/"webContentsDebuggingEnabled": true/' capacitor.config.json
+        run: |
+          sed -i 's/"webContentsDebuggingEnabled": false/"webContentsDebuggingEnabled": true/' capacitor.config.json
 
       - name: Prepare web files
         run: npm run build:web
