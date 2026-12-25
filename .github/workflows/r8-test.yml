@@ -173,6 +173,33 @@ jobs:
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m results
           git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" r8-build
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apks
+          path: out/*.apk
+
+  device:
+    needs: r8
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { n: a, api: 34, gpu: swangle_indirect, wv: "--disable-gpu --disable-webgl" }
+          - { n: b, api: 30, gpu: swiftshader_indirect, wv: "--disable-gpu --disable-webgl" }
+          - { n: c, api: 35, gpu: swiftshader_indirect, wv: "--disable-gpu --disable-webgl" }
+          - { n: d, api: 34, gpu: swangle_indirect, wv: "--enable-webgl" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: apks
+          path: out
+
       - name: KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -184,14 +211,16 @@ jobs:
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
+          ram-size: 4096M
+          cores: 4
           arch: x86_64
           profile: pixel_6
           disable-animations: true
           emulator-boot-timeout: 400
-          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: timeout 480 bash tools/r8-test.sh
+          emulator-options: -no-window -no-snapshot -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
+          script: timeout 480 bash tools/r8-test.sh "${{ matrix.wv }}"
 
       - name: Publish results
         if: always()
@@ -200,6 +229,6 @@ jobs:
         run: |
           mkdir -p out && rm -rf /tmp/pub && cp -r out /tmp/pub && cd /tmp/pub && rm -f *.apk *.aab
           echo "${{ job.status }} $GITHUB_SHA" > status.txt
-          git init -q -b r8-device && git add .
+          git init -q -b r8-device-${{ matrix.n }} && git add .
           git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit -q -m results
-          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" r8-device
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" r8-device-${{ matrix.n }}

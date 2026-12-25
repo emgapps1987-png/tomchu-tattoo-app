@@ -3,7 +3,10 @@
 P=com.tomchutattoo.app
 set -x; exec > >(tee out/device-run.log) 2>&1
 adb() { timeout 60 /usr/bin/env adb "$@"; }
+adb shell "echo 'webview $1' > /data/local/tmp/webview-command-line"
+adb shell settings put global hidden_api_policy 1
 for v in base r8; do
+  adb wait-for-device
   adb uninstall $P >/dev/null 2>&1
   adb install out/$v.apk | tail -1
   adb logcat -c
