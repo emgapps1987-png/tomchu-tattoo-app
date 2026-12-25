@@ -128,6 +128,19 @@ jobs:
           sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"$APP_VERSION\"/" app/build.gradle
           grep -E "versionCode|versionName" app/build.gradle
 
+      # דחיסת קוד (R8): דרישה של Google Play מפברואר 2027, לפחות 25% בכל מדד
+      - name: Shrink release code (R8)
+        run: |
+          cp native/android-src/proguard-rules.pro android/app/proguard-rules.pro
+          python3 - <<'PY'
+          p='android/app/build.gradle'; s=open(p).read()
+          for a,b in (('minifyEnabled false','minifyEnabled true'),("'proguard-android.txt'","'proguard-android-optimize.txt'")):
+              assert a in s, a
+              s=s.replace(a,b,1)
+          open(p,'w').write(s)
+          PY
+          grep -A4 "release {" android/app/build.gradle
+
       - name: Build APK
         working-directory: android
         run: |
