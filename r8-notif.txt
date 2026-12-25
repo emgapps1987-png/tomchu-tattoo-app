@@ -1,0 +1,7 @@
+    NotificationRecord(0x0af0d7a4: pkg=com.tomchutattoo.app user=UserHandle{0} id=8 tag=null importance=3 key=0|com.tomchutattoo.app|8|null|10193: Notification(channel=default shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x18 color=0x00000000 vis=PRIVATE))
+                android.title=String (R8soon)
+                android.text=String (soon)
+                android.title=String (Serial console enabled)
+                android.text=String (Performance is impacted. To disable, check bootloader.)
+                android.title=String (Configure AT Translated Set 2 keyboard)
+                android.text=String (Tap to select language and layout)

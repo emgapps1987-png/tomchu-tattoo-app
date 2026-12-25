@@ -1,0 +1,18 @@
+page: OK {"t":"בית · Tomchu Tattoo","h":"https://localhost/","native":true,"plugins":["App","WaShare","SystemBars","LocalNotifications","CapacitorCookies","WebView","Filesystem","Share","CapacitorHttp"]}
+App.getInfo: OK {"name":"Tomchu Tattoo","id":"com.tomchutattoo.app","build":"9999","version":"1.0.9999"}
+App.getState: OK {"isActive":true}
+Filesystem.writeFile: OK {"uri":"file:///data/user/0/com.tomchutattoo.app/cache/t.jpg"}
+Filesystem.stat: OK {"name":"t.jpg","type":"file","size":159,"mtime":1798214483148,"ctime":1798214483000,"uri":"file:///data/user/0/com.tomchutattoo.app/cache/t.jpg"}
+Filesystem.readFile: OK {"data":"/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAAA//EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AN//Z"}
+WaShare.saveImage: OK undefined
+WaShare.share (no WhatsApp here, expected no_whatsapp): ERR no_whatsapp
+Share.canShare: OK {"value":true}
+LocalNotifications.checkPermissions: OK {"display":"granted"}
+LocalNotifications.schedule: ERR TIMEOUT
+LocalNotifications.getPending: OK {"notifications":[]}
+LocalNotifications.cancel: OK undefined
+OneSignal: OK {"init":true,"perm":true,"can":true,"id":"6c32e355-7370-46ec-b43d-ce415beedbdb"}
+OneSignal push: OK {"perm":true,"opted":true,"token":true,"sub":true}
+routes: OK {"#/works":1118,"#/gift":223,"#/health":453,"#/contact":518,"#/promo":1118,"#/":1118}
+Share.share: OK "sheet opened"
+pid before=6504 after=6504

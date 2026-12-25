@@ -1,0 +1,121 @@
++ adb shell 'echo '\''webview --enable-webgl'\'' > /data/local/tmp/webview-command-line'
++ timeout 60 /usr/bin/env adb shell 'echo '\''webview --enable-webgl'\'' > /data/local/tmp/webview-command-line'
++ adb shell settings put global hidden_api_policy 1
++ timeout 60 /usr/bin/env adb shell settings put global hidden_api_policy 1
++ for v in base r8
++ adb wait-for-device
++ timeout 60 /usr/bin/env adb wait-for-device
++ adb uninstall com.tomchutattoo.app
++ tail -1
++ adb install out/base.apk
++ timeout 60 /usr/bin/env adb install out/base.apk
+Success
++ adb shell pm grant com.tomchutattoo.app android.permission.POST_NOTIFICATIONS
++ timeout 60 /usr/bin/env adb shell pm grant com.tomchutattoo.app android.permission.POST_NOTIFICATIONS
++ adb logcat -c
++ timeout 60 /usr/bin/env adb logcat -c
++ tee out/base-start.txt
++ adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ timeout 60 /usr/bin/env adb shell am start -W -n com.tomchutattoo.app/.MainActivity
+Starting: Intent { cmp=com.tomchutattoo.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.tomchutattoo.app/.MainActivity
+TotalTime: 7007
+WaitTime: 7063
+Complete
++ sleep 25
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
+++ adb shell pidof com.tomchutattoo.app
+++ timeout 60 /usr/bin/env adb shell pidof com.tomchutattoo.app
+++ tr -d '\r'
++ PID=3199
++ adb forward --remove-all
++ timeout 60 /usr/bin/env adb forward --remove-all
++ adb forward tcp:9222 localabstract:webview_devtools_remote_3199
++ timeout 60 /usr/bin/env adb forward tcp:9222 localabstract:webview_devtools_remote_3199
+9222
++ timeout 150 node tools/r8-test.mjs
++ sleep 4
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
++ adb shell input keyevent HOME
++ timeout 60 /usr/bin/env adb shell input keyevent HOME
++ sleep 2
++ adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ timeout 60 /usr/bin/env adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ sleep 4
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
++ sleep 25
++ adb shell dumpsys notification --noredact
++ timeout 60 /usr/bin/env adb shell dumpsys notification --noredact
++ grep -E 'NotificationRecord.*com.tomchutattoo.app|android.title|android.text'
++ head -20
+++ adb shell pidof com.tomchutattoo.app
+++ timeout 60 /usr/bin/env adb shell pidof com.tomchutattoo.app
++ echo 'pid before=3199 after=3199'
++ adb logcat -d
++ timeout 60 /usr/bin/env adb logcat -d
++ adb logcat -d -b crash
++ timeout 60 /usr/bin/env adb logcat -d -b crash
++ for v in base r8
++ adb wait-for-device
++ timeout 60 /usr/bin/env adb wait-for-device
++ adb uninstall com.tomchutattoo.app
++ tail -1
++ adb install out/r8.apk
++ timeout 60 /usr/bin/env adb install out/r8.apk
+Success
++ adb shell pm grant com.tomchutattoo.app android.permission.POST_NOTIFICATIONS
++ timeout 60 /usr/bin/env adb shell pm grant com.tomchutattoo.app android.permission.POST_NOTIFICATIONS
++ adb logcat -c
++ timeout 60 /usr/bin/env adb logcat -c
++ adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ timeout 60 /usr/bin/env adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ tee out/r8-start.txt
+Starting: Intent { cmp=com.tomchutattoo.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.tomchutattoo.app/.MainActivity
+TotalTime: 1836
+WaitTime: 1847
+Complete
++ sleep 25
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
+++ adb shell pidof com.tomchutattoo.app
+++ timeout 60 /usr/bin/env adb shell pidof com.tomchutattoo.app
+++ tr -d '\r'
++ PID=6504
++ adb forward --remove-all
++ timeout 60 /usr/bin/env adb forward --remove-all
++ adb forward tcp:9222 localabstract:webview_devtools_remote_6504
++ timeout 60 /usr/bin/env adb forward tcp:9222 localabstract:webview_devtools_remote_6504
+9222
++ timeout 150 node tools/r8-test.mjs
++ sleep 4
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
++ adb shell input keyevent HOME
++ timeout 60 /usr/bin/env adb shell input keyevent HOME
++ sleep 2
++ adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ timeout 60 /usr/bin/env adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ sleep 4
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
++ sleep 25
++ adb shell dumpsys notification --noredact
++ timeout 60 /usr/bin/env adb shell dumpsys notification --noredact
++ head -20
++ grep -E 'NotificationRecord.*com.tomchutattoo.app|android.title|android.text'
+++ adb shell pidof com.tomchutattoo.app
+++ timeout 60 /usr/bin/env adb shell pidof com.tomchutattoo.app
++ echo 'pid before=6504 after=6504'
++ adb logcat -d
++ timeout 60 /usr/bin/env adb logcat -d
++ adb logcat -d -b crash
++ timeout 60 /usr/bin/env adb logcat -d -b crash
++ exit 0
