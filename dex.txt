@@ -1,0 +1,11 @@
+      57  Defl:N       53   7% 1981-01-01 01:01 5ef26ee3  BUNDLE-METADATA/com.android.tools.build.gradle/app-metadata.properties
+   10459  Defl:N     6314  40% 1981-01-01 01:01 48286cb0  BUNDLE-METADATA/com.android.tools.build.libraries/dependencies.pb
+18385109  Defl:N  1627984  91% 1981-01-01 01:01 26205382  BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map
+    1537  Defl:N     1542  -0% 1981-01-01 01:01 464b4b0f  BUNDLE-METADATA/com.android.tools.build.profiles/baseline.prof
+     246  Defl:N      251  -2% 1981-01-01 01:01 eefbee21  BUNDLE-METADATA/com.android.tools.build.profiles/baseline.profm
+    1393  Defl:N      535  62% 1981-01-01 01:01 58fd3b6d  BUNDLE-METADATA/com.android.tools/r8.json
+    9720  Defl:N     2895  70% 1981-01-01 01:01 213c436d  base/assets/public/index.html
+   16753  Defl:N     3798  77% 1981-01-01 01:01 d3f0da73  base/assets/public/plugins/onesignal-cordova-plugin/dist/index.cjs
+ 2529056  Defl:N  1165848  54% 1981-01-01 01:01 0559cb7e  base/dex/classes.dex
+    2109  Defl:N      981  54% 1981-01-01 01:01 5859a3ab  base/root/org/apache/cordova/allowlist/index.html
+    1683  Defl:N      829  51% 1981-01-01 01:01 ea49b326  base/root/org/apache/cordova/allowlist/index2.html
