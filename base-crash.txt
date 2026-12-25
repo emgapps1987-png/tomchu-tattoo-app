@@ -1,0 +1,33 @@
+--------- beginning of crash
+12-25 15:51:02.028  3920  3920 F libc    : Fatal signal 5 (SIGTRAP), code -6 (SI_TKILL) in tid 3920 (omchutattoo.app), pid 3920 (omchutattoo.app)
+12-25 15:51:02.082  4005  4005 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-25 15:51:02.082  4005  4005 F DEBUG   : Build fingerprint: 'google/sdk_gphone_x86_64/generic_x86_64_arm64:11/RSR1.240422.006/12134477:userdebug/dev-keys'
+12-25 15:51:02.082  4005  4005 F DEBUG   : Revision: '0'
+12-25 15:51:02.083  4005  4005 F DEBUG   : ABI: 'x86_64'
+12-25 15:51:02.083  4005  4005 F DEBUG   : Timestamp: 2026-12-25 15:51:02+0000
+12-25 15:51:02.083  4005  4005 F DEBUG   : pid: 3920, tid: 3920, name: omchutattoo.app  >>> com.tomchutattoo.app <<<
+12-25 15:51:02.083  4005  4005 F DEBUG   : uid: 10167
+12-25 15:51:02.083  4005  4005 F DEBUG   : signal 5 (SIGTRAP), code -6 (SI_TKILL), fault addr --------
+12-25 15:51:02.083  4005  4005 F DEBUG   :     rax 00007f06af71d201  rbx 00007f06bf715f50  rcx 000000007570672d  rdx 000000000000000b
+12-25 15:51:02.083  4005  4005 F DEBUG   :     r8  0000000000000000  r9  0000000000000001  r10 0000000000000000  r11 00007f08f3f6b048
+12-25 15:51:02.083  4005  4005 F DEBUG   :     r12 00007f077f730bb0  r13 0000000000000000  r14 00007f077f7312e8  r15 00007f064ae10688
+12-25 15:51:02.083  4005  4005 F DEBUG   :     rdi 00007f06081a33b8  rsi 00007f06af71d25b
+12-25 15:51:02.083  4005  4005 F DEBUG   :     rbp 00007ffcf2675fb8  rsp 00007ffcf2675e20  rip 00007f0609516fb1
+12-25 15:51:02.119  4005  4005 F DEBUG   : backtrace:
+12-25 15:51:02.119  4005  4005 F DEBUG   :       #00 pc 0000000001715fb1  /product/app/WebViewGoogle/WebViewGoogle.apk!libmonochrome.so (offset 0x1a2000) (BuildId: b28c3053a86036a613e9ac27ad35fbf3beb8496c)
+12-25 15:51:35.779  5542  5542 F libc    : Fatal signal 5 (SIGTRAP), code -6 (SI_TKILL) in tid 5542 (omchutattoo.app), pid 5542 (omchutattoo.app)
+12-25 15:51:35.799  5615  5615 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-25 15:51:35.799  5615  5615 F DEBUG   : Build fingerprint: 'google/sdk_gphone_x86_64/generic_x86_64_arm64:11/RSR1.240422.006/12134477:userdebug/dev-keys'
+12-25 15:51:35.799  5615  5615 F DEBUG   : Revision: '0'
+12-25 15:51:35.799  5615  5615 F DEBUG   : ABI: 'x86_64'
+12-25 15:51:35.799  5615  5615 F DEBUG   : Timestamp: 2026-12-25 15:51:35+0000
+12-25 15:51:35.799  5615  5615 F DEBUG   : pid: 5542, tid: 5542, name: omchutattoo.app  >>> com.tomchutattoo.app <<<
+12-25 15:51:35.799  5615  5615 F DEBUG   : uid: 10167
+12-25 15:51:35.799  5615  5615 F DEBUG   : signal 5 (SIGTRAP), code -6 (SI_TKILL), fault addr --------
+12-25 15:51:35.799  5615  5615 F DEBUG   :     rax 00007f06af71e301  rbx 00007f06bf7103e0  rcx 000000007570672d  rdx 000000000000000b
+12-25 15:51:35.799  5615  5615 F DEBUG   :     r8  0000000000000000  r9  000000000000002f  r10 0000000000000063  r11 00007f08f3f6b048
+12-25 15:51:35.799  5615  5615 F DEBUG   :     r12 00007f077f7334a0  r13 0000000000000000  r14 00007f077f733bd8  r15 00007f064ae10688
+12-25 15:51:35.799  5615  5615 F DEBUG   :     rdi 00007f06081a33b8  rsi 00007f06af71e39b
+12-25 15:51:35.799  5615  5615 F DEBUG   :     rbp 00007ffcf2675fb8  rsp 00007ffcf2675e20  rip 00007f0609516fb1
+12-25 15:51:35.824  5615  5615 F DEBUG   : backtrace:
+12-25 15:51:35.824  5615  5615 F DEBUG   :       #00 pc 0000000001715fb1  /product/app/WebViewGoogle/WebViewGoogle.apk!libmonochrome.so (offset 0x1a2000) (BuildId: b28c3053a86036a613e9ac27ad35fbf3beb8496c)

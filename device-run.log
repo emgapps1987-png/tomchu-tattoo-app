@@ -1,0 +1,105 @@
++ adb shell 'echo '\''webview --disable-gpu --disable-webgl'\'' > /data/local/tmp/webview-command-line'
++ timeout 60 /usr/bin/env adb shell 'echo '\''webview --disable-gpu --disable-webgl'\'' > /data/local/tmp/webview-command-line'
++ adb shell settings put global hidden_api_policy 1
++ timeout 60 /usr/bin/env adb shell settings put global hidden_api_policy 1
++ for v in base r8
++ adb wait-for-device
++ timeout 60 /usr/bin/env adb wait-for-device
++ adb uninstall com.tomchutattoo.app
++ tail -1
++ adb install out/base.apk
++ timeout 60 /usr/bin/env adb install out/base.apk
+Success
++ adb logcat -c
++ timeout 60 /usr/bin/env adb logcat -c
++ adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ timeout 60 /usr/bin/env adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ tee out/base-start.txt
+Starting: Intent { cmp=com.tomchutattoo.app/.MainActivity }
+Status: ok
+LaunchState: UNKNOWN (-1)
+Activity: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+WaitTime: 1664
+Complete
++ sleep 25
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
+++ adb shell pidof com.tomchutattoo.app
+++ timeout 60 /usr/bin/env adb shell pidof com.tomchutattoo.app
+++ tr -d '\r'
++ PID=
++ adb forward --remove-all
++ timeout 60 /usr/bin/env adb forward --remove-all
++ adb forward tcp:9222 localabstract:webview_devtools_remote_
++ timeout 60 /usr/bin/env adb forward tcp:9222 localabstract:webview_devtools_remote_
+9222
++ timeout 150 node tools/r8-test.mjs
++ sleep 4
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
++ adb shell input keyevent HOME
++ timeout 60 /usr/bin/env adb shell input keyevent HOME
++ sleep 2
++ adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ timeout 60 /usr/bin/env adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ sleep 4
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
+++ adb shell pidof com.tomchutattoo.app
+++ timeout 60 /usr/bin/env adb shell pidof com.tomchutattoo.app
++ echo 'pid before= after='
++ adb logcat -d
++ timeout 60 /usr/bin/env adb logcat -d
++ adb logcat -d -b crash
++ timeout 60 /usr/bin/env adb logcat -d -b crash
++ for v in base r8
++ adb wait-for-device
++ timeout 60 /usr/bin/env adb wait-for-device
++ adb uninstall com.tomchutattoo.app
++ adb install out/r8.apk
++ timeout 60 /usr/bin/env adb install out/r8.apk
++ tail -1
+Success
++ adb logcat -c
++ timeout 60 /usr/bin/env adb logcat -c
++ tee out/r8-start.txt
++ adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ timeout 60 /usr/bin/env adb shell am start -W -n com.tomchutattoo.app/.MainActivity
+Starting: Intent { cmp=com.tomchutattoo.app/.MainActivity }
+Status: ok
+LaunchState: UNKNOWN (-1)
+Activity: com.google.android.apps.nexuslauncher/.NexusLauncherActivity
+WaitTime: 776
+Complete
++ sleep 25
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
+++ adb shell pidof com.tomchutattoo.app
+++ timeout 60 /usr/bin/env adb shell pidof com.tomchutattoo.app
+++ tr -d '\r'
++ PID=
++ adb forward --remove-all
++ timeout 60 /usr/bin/env adb forward --remove-all
++ adb forward tcp:9222 localabstract:webview_devtools_remote_
++ timeout 60 /usr/bin/env adb forward tcp:9222 localabstract:webview_devtools_remote_
+9222
++ timeout 150 node tools/r8-test.mjs
++ sleep 4
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
++ adb shell input keyevent HOME
++ timeout 60 /usr/bin/env adb shell input keyevent HOME
++ sleep 2
++ adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ timeout 60 /usr/bin/env adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ sleep 4
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
+++ adb shell pidof com.tomchutattoo.app
+++ timeout 60 /usr/bin/env adb shell pidof com.tomchutattoo.app
++ echo 'pid before= after='
++ adb logcat -d
++ timeout 60 /usr/bin/env adb logcat -d
++ adb logcat -d -b crash
++ timeout 60 /usr/bin/env adb logcat -d -b crash
++ exit 0
