@@ -1,0 +1,114 @@
++ for v in base r8
++ adb uninstall com.tomchutattoo.app
++ adb install out/base.apk
++ timeout 60 /usr/bin/env adb install out/base.apk
++ tail -1
+Success
++ adb logcat -c
++ timeout 60 /usr/bin/env adb logcat -c
++ adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ timeout 60 /usr/bin/env adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ tee out/base-start.txt
+Starting: Intent { cmp=com.tomchutattoo.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.tomchutattoo.app/.MainActivity
+TotalTime: 3785
+WaitTime: 3812
+Complete
++ sleep 25
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
+error: closed
+++ adb shell pidof com.tomchutattoo.app
+++ timeout 60 /usr/bin/env adb shell pidof com.tomchutattoo.app
+++ tr -d '\r'
+adb: device offline
++ PID=
++ adb forward --remove-all
++ timeout 60 /usr/bin/env adb forward --remove-all
+adb: error: device offline
++ adb forward tcp:9222 localabstract:webview_devtools_remote_
++ timeout 60 /usr/bin/env adb forward tcp:9222 localabstract:webview_devtools_remote_
+adb: device offline
++ timeout 150 node tools/r8-test.mjs
++ sleep 4
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
+error: device 'emulator-5554' not found
++ adb shell input keyevent HOME
++ timeout 60 /usr/bin/env adb shell input keyevent HOME
+adb: device 'emulator-5554' not found
++ sleep 2
++ adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ timeout 60 /usr/bin/env adb shell am start -W -n com.tomchutattoo.app/.MainActivity
+adb: device 'emulator-5554' not found
++ sleep 4
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
+error: device 'emulator-5554' not found
+++ adb shell pidof com.tomchutattoo.app
+++ timeout 60 /usr/bin/env adb shell pidof com.tomchutattoo.app
+adb: device 'emulator-5554' not found
++ echo 'pid before= after='
++ adb logcat -d
++ timeout 60 /usr/bin/env adb logcat -d
+- waiting for device -
++ adb logcat -d -b crash
++ timeout 60 /usr/bin/env adb logcat -d -b crash
+- waiting for device -
++ for v in base r8
++ adb uninstall com.tomchutattoo.app
++ adb install out/r8.apk
++ timeout 60 /usr/bin/env adb install out/r8.apk
++ tail -1
+adb: device 'emulator-5554' not found
++ adb logcat -c
++ timeout 60 /usr/bin/env adb logcat -c
+- waiting for device -
++ adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ timeout 60 /usr/bin/env adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ tee out/r8-start.txt
+adb: device 'emulator-5554' not found
++ sleep 25
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
+error: device 'emulator-5554' not found
+++ adb shell pidof com.tomchutattoo.app
+++ timeout 60 /usr/bin/env adb shell pidof com.tomchutattoo.app
+++ tr -d '\r'
+adb: device 'emulator-5554' not found
++ PID=
++ adb forward --remove-all
++ timeout 60 /usr/bin/env adb forward --remove-all
+adb: error: device 'emulator-5554' not found
++ adb forward tcp:9222 localabstract:webview_devtools_remote_
++ timeout 60 /usr/bin/env adb forward tcp:9222 localabstract:webview_devtools_remote_
+adb: device 'emulator-5554' not found
++ timeout 150 node tools/r8-test.mjs
++ sleep 4
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
+error: device 'emulator-5554' not found
++ adb shell input keyevent HOME
++ timeout 60 /usr/bin/env adb shell input keyevent HOME
+adb: device 'emulator-5554' not found
++ sleep 2
++ adb shell am start -W -n com.tomchutattoo.app/.MainActivity
++ timeout 60 /usr/bin/env adb shell am start -W -n com.tomchutattoo.app/.MainActivity
+adb: device 'emulator-5554' not found
++ sleep 4
++ adb exec-out screencap -p
++ timeout 60 /usr/bin/env adb exec-out screencap -p
+error: device 'emulator-5554' not found
+++ adb shell pidof com.tomchutattoo.app
+++ timeout 60 /usr/bin/env adb shell pidof com.tomchutattoo.app
+adb: device 'emulator-5554' not found
++ echo 'pid before= after='
++ adb logcat -d
++ timeout 60 /usr/bin/env adb logcat -d
+- waiting for device -
++ adb logcat -d -b crash
++ timeout 60 /usr/bin/env adb logcat -d -b crash
+- waiting for device -
++ exit 0
