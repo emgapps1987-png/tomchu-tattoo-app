@@ -21,10 +21,12 @@ await run('WaShare.saveImage', `const u=(await Capacitor.nativePromise('Filesyst
 await run('WaShare.share (no WhatsApp here, expected no_whatsapp)', `const u=(await Capacitor.nativePromise('Filesystem','getUri',{path:'t.jpg',directory:'CACHE'})).uri; return await Capacitor.nativePromise('WaShare','share',{path:u,phone:'972000000000',text:'x'})`);
 await run('Share.canShare', N('Share', 'canShare'));
 await run('LocalNotifications.checkPermissions', N('LocalNotifications', 'checkPermissions'));
-await run('LocalNotifications.schedule', N('LocalNotifications', 'schedule', `{notifications:[{id:7,title:'t',body:'b',schedule:{at:new Date(Date.now()+3600e3)}}]}`));
+await run('LocalNotifications.schedule', N('LocalNotifications', 'schedule', `{notifications:[{id:7,title:'R8later',body:'b',schedule:{at:new Date(Date.now()+3600e3)}},{id:8,title:'R8soon',body:'soon',schedule:{at:new Date(Date.now()+15e3)}}]}`));
 await run('LocalNotifications.getPending', N('LocalNotifications', 'getPending'));
 await run('LocalNotifications.cancel', N('LocalNotifications', 'cancel', `{notifications:[{id:7}]}`));
 await run('OneSignal', `const O=window.plugins&&window.plugins.OneSignal; return {init:!!(O&&O.initialize),perm:await O.Notifications.getPermissionAsync(),can:await O.Notifications.canRequestPermission(),id:await O.User.getOnesignalId()}`);
+await new Promise((r)=>setTimeout(r,12000));
+await run('OneSignal push', `const O=window.plugins.OneSignal; return {perm:await O.Notifications.getPermissionAsync(),opted:await O.User.pushSubscription.getOptedInAsync(),token:!!(await O.User.pushSubscription.getTokenAsync()),sub:!!(await O.User.pushSubscription.getIdAsync())}`);
 await run('routes', `const out={};for(const h of ['#/works','#/gift','#/health','#/contact','#/promo','#/']){location.hash=h;await new Promise(r=>setTimeout(r,900));out[h]=document.body.innerText.length}return out`);
 await run('Share.share', `Capacitor.nativePromise('Share','share',{title:'t',text:'hello'}).catch(()=>{});await new Promise(r=>setTimeout(r,2500));return 'sheet opened'`);
 process.exit(0);
