@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.tomchutattoo.app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.tomchutattoo.app/.MainActivity
+TotalTime: 3309
+WaitTime: 3372
+Complete
