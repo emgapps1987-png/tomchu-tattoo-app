@@ -36,6 +36,8 @@ export const CONFIG = {
 export const TAGS = { fine: 'קו עדין', sketch: 'סקיצה', color: 'צבע', studio: 'בסטודיו', place: 'הסטודיו שלי', ba: 'לפני ואחרי' };
 
 export const WORKS = [
+  { id: 'w57', src: 'assets/img/works/work57.jpg', tag: 'fine', alt: "פרח לוטוס ורוד עם ענף עלים על עצם הבריח והכתף, בקו עדין עם נגיעת צבע" },
+  { id: 'w58', src: 'assets/img/works/work58.jpg', tag: 'color', alt: "פרחים צהובים, יונק דבש צבעוני, פרפר ורוד ושפירית על השוק" },
   { id: 'w56', src: 'assets/img/works/work56.jpg', tag: 'fine', alt: "סוסון ים, כוכב ים וצדף עם בועות קטנות, בקו עדין על פנים הזרוע" },
   { id: 'w54', src: 'assets/img/works/work54.jpg', tag: 'fine', alt: "שני קעקועים תואמים בקו עדין של דמויות מצוירות, על שתי אמות" },
   { id: 'w55', src: 'assets/img/works/work55.jpg', tag: 'fine', alt: "זוג מתנשק בידיים שלובות, עם קעקועים קטנים תואמים של אותיות בעברית" },
@@ -45,7 +47,6 @@ export const WORKS = [
   { id: 'w50', src: 'assets/img/works/work50.jpg', tag: 'fine', alt: "שני לבבות אנטומיים על קו דופק עם האותיות M ו-S, בקו עדין על האמה" },
   { id: 'w49', src: 'assets/img/works/work49.jpg', tag: 'fine', alt: "שתי דמויות לוחצות ידיים, אחת מהן בוערת, בקו ונקודות על השוק" },
   { id: 'w48', src: 'assets/img/works/work48.jpg', tag: 'fine', alt: "ידיים נוגעות, קרני שמש והכיתוב Be brave Be kind על העורף" },
-  { id: 'w47', src: 'assets/img/works/work47.jpg', tag: 'color', alt: "חמניות, יונק דבש צבעוני, פרפר ושפירית על השוק" },
   { id: 'w46', src: 'assets/img/works/work46.jpg', tag: 'fine', alt: "הכיתוב life's journey enjoy the ride" },
   { id: 'w45', src: 'assets/img/works/work45.jpg', tag: 'fine', alt: "שמש עולה וציפורים בקו עדין" },
   { id: 'w44', src: 'assets/img/works/work44.jpg', tag: 'color', alt: "עץ משפחה עם שמות ועלים ירוקים" },
