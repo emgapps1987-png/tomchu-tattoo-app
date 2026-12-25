@@ -1,0 +1,30 @@
+node:internal/deps/undici/undici:15503
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15503:13
+    at async file:///home/runner/work/tomchu-tattoo-app/tomchu-tattoo-app/tools/r8-test.mjs:1:21 {
+  [cause]: SocketError: other side closed
+      at Socket.<anonymous> (node:internal/deps/undici/undici:6581:28)
+      at Socket.emit (node:events:531:35)
+      at endReadableNT (node:internal/streams/readable:1698:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    code: 'UND_ERR_SOCKET',
+    socket: {
+      localAddress: '127.0.0.1',
+      localPort: 33956,
+      remoteAddress: '127.0.0.1',
+      remotePort: 9222,
+      remoteFamily: 'IPv4',
+      timeout: undefined,
+      bytesWritten: 173,
+      bytesRead: 0
+    },
+    [Symbol(undici.error.UND_ERR)]: true,
+    [Symbol(undici.error.UND_ERR_SOCKET)]: true
+  }
+}
+
+Node.js v22.24.0
+pid before= after=
