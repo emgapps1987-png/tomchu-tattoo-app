@@ -159,7 +159,9 @@ let giftTimer = null;
 async function giftPage(code) {
   clearTimeout(giftTimer);
   const box = $('#gift-page'); if (!box) return;
-  code = String(code).toUpperCase();
+  const sender = /[?&]s=1\b/.test(String(code));   // קישור מהמייל של הקונה: מציגים לו את כפתורי השליחה
+  code = String(code).split('?')[0].toUpperCase();
+  if (sender && /^TT-[A-Z0-9]{6,8}$/.test(code)) addMyGift(code);
   let g;
   for (let i = 0; i < 2 && !(g && !g.net); i++) {
     const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 15000);
