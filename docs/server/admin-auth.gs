@@ -56,9 +56,14 @@ function admLogin_(d) {
 function admCode_(d) {
   admSlow_();
   if (admLocked_()) return json_({ ok: false, error: 'locked' });
-  var user = String(d.user || '').trim().toLowerCase() || (admProps_().getProperty('ADM_USER') || ADM_USER_DEFAULT), U = admUsers_()[user];   // גרסאות ישנות של האפליקציה לא שולחות משתמש
+  var c = CacheService.getScriptCache(), all = admUsers_(), user = String(d.user || '').trim().toLowerCase();
+  if (!user) {   // גרסאות ישנות של האפליקציה לא שולחות משתמש: לוקחים את המשתמש שמחכה לו קוד
+    var waiting = Object.keys(all).filter(function (n) { return !!c.get('adm-code-' + n); });
+    user = waiting.length === 1 ? waiting[0] : '';
+  }
+  var U = all[user];
   if (!U) return json_({ ok: false, error: 'expired' });
-  var ck = 'adm-code-' + user, c = CacheService.getScriptCache(), raw = c.get(ck);
+  var ck = 'adm-code-' + user, raw = c.get(ck);
   if (!raw) return json_({ ok: false, error: 'expired' });
   var o = JSON.parse(raw), P = admProps_(), salt = P.getProperty('ADM_SALT');
   if (admHash_(String(d.code || '').replace(/\D/g, ''), salt) !== o.h) {
