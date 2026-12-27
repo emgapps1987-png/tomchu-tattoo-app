@@ -90,10 +90,11 @@ function giftAdminList(key) {
 function giftAdminSet(key, code, act) {
   if (!isAdminKey_(key)) throw new Error('אין גישה');
   var g = giftFind_(String(code).trim().toUpperCase()); if (!g) throw new Error('השובר לא נמצא');
-  var to = { ok: 'active', used: 'used', cancel: 'cancel' }[act]; if (!to) throw new Error('פעולה לא מוכרת');
+  var to = { ok: 'active', used: 'used', cancel: 'cancel', unuse: 'active' }[act]; if (!to) throw new Error('פעולה לא מוכרת');
   var now = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'dd/MM/yyyy HH:mm');
   g.sh.getRange(g.row, 3).setValue(GIFT_STATUS[to]);
-  if (to === 'active') g.sh.getRange(g.row, 12).setValue(now);
+  if (act === 'ok') g.sh.getRange(g.row, 12).setValue(now);
+  if (act === 'unuse') g.sh.getRange(g.row, 13).setValue('');   // ביטול סימון "מומש" – השובר חוזר להיות פעיל
   if (to === 'used') g.sh.getRange(g.row, 13).setValue(now);
   return giftAdminList(key);
 }
