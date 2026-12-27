@@ -108,7 +108,7 @@ function admApi_(d) {
     var r;
     switch (d.op) {
       case 'gifts': r = giftAdminList(t); break;
-      case 'gift': r = giftAdminSet(t, String(d.code || ''), String(d.act || '')); break;
+      case 'gift': r = giftAdminSet(t, String(d.code || ''), String(d.act || ''), d.amount); break;
       case 'health': r = healthList(t); break;
       case 'promo': r = currentPromo_() || null; break;
       case 'savePromo': r = savePromo(t, d.data || {}); break;
