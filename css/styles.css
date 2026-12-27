@@ -743,3 +743,13 @@ html, body { touch-action: pan-x pan-y; }
 .adm-part { display: flex; gap: 8px; }
 .adm-part .fld { flex: 1; min-width: 0; }
 .adm-bal { margin: 0; color: #fbbf24; }
+/* דף תום: צבעי הלוגו במקום הבורדו */
+.about .facts li, .about .chips li { background: #0C2A2D; border: 1px solid #12A5B2; color: #CFF3F5; }
+.about .facts b { color: #2FC4CF; }
+.about .facts li:nth-child(2), .about .chips li:nth-child(2) { background: #22173A; border-color: #8240C4; color: #E6D8FA; }
+.about .facts li:nth-child(2) b { color: #B58BF0; }
+.about .facts li:nth-child(3), .about .chips li:nth-child(3) { background: #0B2A20; border-color: #13A076; color: #CBF2E3; }
+.about .facts li:nth-child(3) b { color: #22C08F; }
+.about .chips li:nth-child(4) { background: #0F1D38; border-color: #2E6FD6; color: #D6E4FF; }
+.about .chips li:nth-child(5) { background: #33101F; border-color: #DC2F6C; color: #FFD6E4; }
+.about .invite { background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--iri) border-box; border: 2px solid transparent; }

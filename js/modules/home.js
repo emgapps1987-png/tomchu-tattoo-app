@@ -85,10 +85,10 @@ views.home = () => `
 </section>`;
 
 views.about = () => `
-<section class="screen" aria-labelledby="h">
+<section class="screen about" aria-labelledby="h">
   <img src="assets/img/tom-studio.jpg" alt="תום מקעקעת לקוחה בסטודיו שלה באלפי מנשה" style="width:100%;height:280px;border-radius:22px;object-fit:cover;object-position:28% 40%">
   <div class="stack" style="gap:4px">
-    <h1 id="h" style="font-size:1.7rem">היי, אני תום</h1>
+    <h1 id="h" style="font-size:1.7rem"><span>היי, אני</span> <span class="art-grad">תום</span></h1>
     <p class="muted">תום גבע · מקעקעת · אלפי מנשה</p>
   </div>
   <ul class="facts">
@@ -96,8 +96,8 @@ views.about = () => `
     <li><b>30+</b><span>קעקועים על הגוף שלי</span></li>
     <li><b>3</b><span>בנים: תאי, ניו וסאן</span></li>
   </ul>
-  <div class="stack"><h2>קצת עליי</h2><p>אני בת 38, נשואה לאייל ואמא לשלושה בנים מדהימים. התשוקה שלי לציור הובילה אותי ליצור על נייר, על נעליים ועל כל חפץ אפשרי. עבורי, האמנות היא דרך לביטוי עצמי ולבריחה לעולם שבו הכל אפשרי.</p></div>
-  <div class="stack"><h2>למה קעקועים?</h2><p>קעקועים הם הרבה יותר מדיו על העור. הם סיפור חיים, זיכרון, ודרך לתת לנשמה לדבר. מאז הקעקוע הראשון שלי העולם הזה הפך לאהבה גדולה, וכל אחד מהקעקועים שלי מחזיק בתוכו רגע בזמן ותזכורת למסע שלי.</p></div>
+  <div class="stack"><h2 class="barred">קצת עליי</h2><p>אני בת 38, נשואה לאייל ואמא לשלושה בנים מדהימים. התשוקה שלי לציור הובילה אותי ליצור על נייר, על נעליים ועל כל חפץ אפשרי. עבורי, האמנות היא דרך לביטוי עצמי ולבריחה לעולם שבו הכל אפשרי.</p></div>
+  <div class="stack"><h2 class="barred">למה קעקועים?</h2><p>קעקועים הם הרבה יותר מדיו על העור. הם סיפור חיים, זיכרון, ודרך לתת לנשמה לדבר. מאז הקעקוע הראשון שלי העולם הזה הפך לאהבה גדולה, וכל אחד מהקעקועים שלי מחזיק בתוכו רגע בזמן ותזכורת למסע שלי.</p></div>
   <figure class="ink-quote">
     <span class="iq-ink" aria-hidden="true"><i style="--x:-8%;--y:4%;--c:#D41A5E"></i><i style="--x:30%;--y:-12%;--c:#5B4BC4"></i><i style="--x:64%;--y:14%;--c:#1D93B5"></i><i style="--x:8%;--y:52%;--c:#22A55B"></i><i style="--x:54%;--y:56%;--c:#A0179C"></i></span>
     <blockquote><p><span class="ln">"אצלי אין חוקים –</span><span class="ln">רק חלומות שמתגשמים."</span></p></blockquote>
@@ -105,19 +105,19 @@ views.about = () => `
   </figure>
   <div class="stack">
     <img src="assets/img/works/work10.jpg" alt="מקרוב: היד של תום עם מכונת הקעקוע" loading="lazy" style="width:100%;height:170px;border-radius:18px;object-fit:cover;margin-bottom:6px">
-    <h2>איך אני עובדת</h2>
+    <h2 class="barred">איך אני עובדת</h2>
     <p>לא צריך להגיע עם ציור מוכן. נשב יחד על כוס קפה, אקשיב לסיפור שלך, נבין איזה סגנון מרגש אותך, ואעצב סקיצה אישית שתהיה רק שלך. המטרה שלי: יצירה שתאהב/י גם בעוד 20 שנה.</p>
   </div>
-  <div class="stack"><h2>הסטודיו שלי</h2><p>מרחב שקט ואינטימי באלפי מנשה, במרחק נגיעה מכפר סבא, רעננה והוד השרון. מקום של יצירתיות, הקשבה ודיוק, עם חניה בחינם ואווירה רגועה. אין לחץ של זמן, אם צריך, עוצרים, נושמים, שותים משהו טעים וממשיכים כשנוח לך.</p></div>
-  <div class="stack"><h2>מה מרגש אותי במיוחד</h2><p>קעקועי כיסוי (Cover Up) וקעקועים על צלקות. יש משהו מרפא בלקחת זיכרון ישן או צלקת ולהפוך אותם למשהו חדש ויפה שמחזיר את הביטחון העצמי, זה המקום שבו אני מרגישה שליחות.</p></div>
-  <div class="stack"><h2>הסגנונות שלי</h2><ul class="chips"><li>Fine Line</li><li>ריאליזם</li><li>קאבר וצלקות</li><li>סקיצה</li><li>עיצוב אישי</li></ul></div>
+  <div class="stack"><h2 class="barred">הסטודיו שלי</h2><p>מרחב שקט ואינטימי באלפי מנשה, במרחק נגיעה מכפר סבא, רעננה והוד השרון. מקום של יצירתיות, הקשבה ודיוק, עם חניה בחינם ואווירה רגועה. אין לחץ של זמן, אם צריך, עוצרים, נושמים, שותים משהו טעים וממשיכים כשנוח לך.</p></div>
+  <div class="stack"><h2 class="barred">מה מרגש אותי במיוחד</h2><p>קעקועי כיסוי (Cover Up) וקעקועים על צלקות. יש משהו מרפא בלקחת זיכרון ישן או צלקת ולהפוך אותם למשהו חדש ויפה שמחזיר את הביטחון העצמי, זה המקום שבו אני מרגישה שליחות.</p></div>
+  <div class="stack"><h2 class="barred">הסגנונות שלי</h2><ul class="chips"><li>Fine Line</li><li>ריאליזם</li><li>קאבר וצלקות</li><li>סקיצה</li><li>עיצוב אישי</li></ul></div>
   <div class="stack">
-    <h2>שאלות נפוצות</h2>
+    <h2 class="barred">שאלות נפוצות</h2>
     ${FAQ.map((f) => `<details class="faq"><summary>${esc(f.q)}${icon.chev}</summary><p>${esc(f.a)}</p></details>`).join('')}
   </div>
   <div class="invite">
     <p>אני מזמינה אותך לבוא, לשבת איתי על כוס קפה, לדבר, להרגיש, ולהפוך יחד את הסיפור שלך ליצירת אמנות שתלווה אותך תמיד.</p>
-    <p style="font-weight:700;color:var(--pri)">מחכה לך באהבה בסטודיו, תום</p>
+    <p style="font-weight:700"><span class="art-grad">מחכה לך באהבה בסטודיו, תום</span></p>
     <a class="btn btn-primary" href="#/contact">בואו נדבר על הקעקוע שלך</a>
   </div>
   <div class="socials">
