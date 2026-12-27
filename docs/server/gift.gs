@@ -46,7 +46,7 @@ function giftCreate_(d) {
   var from = giftTxt_(d.from, 40), to = giftTxt_(d.to, 40), msg = giftTxt_(d.msg, 90);
   var phone = giftTxt_(d.phone, 20).replace(/[^\d+-]/g, ''), toPhone = giftTxt_(d.toPhone, 20).replace(/[^\d+-]/g, '');
   if (!from || !to || phone.replace(/\D/g, '').length < 9) return json_({ ok: false, error: 'missing fields' });
-  var email = giftTxt_(d.email, 80).trim(); if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) email = '';
+  var email = giftTxt_(d.email, 80).trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'email' });
   var pay = d.pay === 'pbx' ? 'פייבוקס' : 'ביט';
   var design = [0, 1, 2].indexOf(Number(d.design)) >= 0 ? Number(d.design) : 0;
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
@@ -59,7 +59,8 @@ function giftCreate_(d) {
     if (!sh.getRange(1, 15).getValue()) sh.getRange(1, 15).setValue('מייל הקונה').setFontWeight('bold');
     sh.appendRow(row);
   } finally { lock.releaseLock(); }
-  // בלי מייל: הקונה שולח לתום וואטסאפ מהמספר שלו (זה האימות), ותום מאשרת בדף הניהול
+  // מייל לקונה: אישור שההזמנה התקבלה וממתינה לתשלום. השובר עצמו נשלח כשתום מאשרת בדף הניהול
+  giftMailReceived_(row, code);
   return json_({ ok: true, code: code, until: row[13] });
 }
 
@@ -143,5 +144,20 @@ function giftMailBuyer_(v, code) {
         '<p><b>שובר מתנה לקעקוע אצל תום</b><br>עבור: ' + e(v[6]) + '<br>סכום: ₪' + Number(v[3]).toLocaleString('he-IL') + '<br>קוד השובר: <b dir="ltr">' + code + '</b><br>בתוקף עד: ' + until + '</p>' +
         '<p><a href="' + link + '" style="display:inline-block;background:#7A36B3;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:bold">לצפייה בשובר ולשליחה</a></p>' +
         '<p style="color:#666;font-size:14px">מהקישור אפשר להוריד את תמונת השובר ולשלוח אותה בוואטסאפ. לתיאום תור – פשוט לענות למייל הזה.</p><p>תודה,<br>תום · Tomchu Tattoo</p></div>' });
+  } catch (err) {}
+}
+
+// מייל מיידי לקונה: ההזמנה התקבלה, ממתינה לאישור תשלום
+function giftMailReceived_(v, code) {
+  var to = String(v[14] || '').trim(); if (!to) return;
+  try {
+    if (MailApp.getRemainingDailyQuota() <= 5 || !mailOk_('giftrcv', 60)) return;
+    var link = 'https://emgapps1987-png.github.io/tomchu-tattoo-app/#/gift/' + code;
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    MailApp.sendEmail({ to: to, name: 'Tomchu Tattoo', replyTo: EMAIL_TO, subject: 'קיבלנו את הזמנת השובר שלך – Tomchu Tattoo',
+      htmlBody: '<div dir="rtl" style="font-family:Arial;font-size:16px;line-height:1.7;color:#222">' +
+        '<p>היי ' + e(String(v[4]).replace(/^'/, '')) + ',</p><p>קיבלנו את ההזמנה לשובר מתנה עבור ' + e(String(v[6]).replace(/^'/, '')) + ' על סך ₪' + Number(v[3]).toLocaleString('he-IL') + '.</p>' +
+        '<p>קוד השובר: <b dir="ltr">' + code + '</b><br>תשלום ב' + e(v[10]) + ' – אחרי שתום תראה את ההעברה היא תאשר, ונשלח אליך מייל עם השובר המוכן.</p>' +
+        '<p><a href="' + link + '" style="color:#7A36B3;font-weight:bold">לבדוק את מצב השובר</a></p><p>תודה,<br>תום · Tomchu Tattoo</p></div>' });
   } catch (err) {}
 }
