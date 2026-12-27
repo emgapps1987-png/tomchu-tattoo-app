@@ -32,8 +32,9 @@ function admLogin_(d) {
   admSlow_();
   if (admLocked_()) return json_({ ok: false, error: 'locked' });
   var P = admProps_(), user = String(d.user || '').trim().toLowerCase(), pass = String(d.pass || '');
-  var salt = P.getProperty('ADM_SALT'), stored = P.getProperty('ADM_PASS_HASH');
-  if (user !== (P.getProperty('ADM_USER') || ADM_USER_DEFAULT)) { admFail_(); return json_({ ok: false, error: 'bad' }); }
+  var U = admUsers_()[user];
+  if (!U) { admFail_(); return json_({ ok: false, error: 'bad' }); }
+  var salt = P.getProperty('ADM_SALT'), stored = P.getProperty(U.key);
   var pendingHash = '';
   if (!stored) {
     if (pass.length < 8) return json_({ ok: false, error: 'short' });
@@ -41,9 +42,9 @@ function admLogin_(d) {
     pendingHash = admHash_(pass, salt);            // תישמר רק אחרי אישור הקוד מהמייל
   } else if (admHash_(pass, salt) !== stored) { admFail_(); return json_({ ok: false, error: 'bad' }); }
   var code = String(100000 + parseInt(Utilities.getUuid().replace(/-/g, '').slice(0, 12), 16) % 900000);   // UUID = אקראיות קריפטוגרפית
-  CacheService.getScriptCache().put('adm-code', JSON.stringify({ h: admHash_(code, salt), p: pendingHash, n: 0 }), ADM_CODE_SEC);
+  CacheService.getScriptCache().put('adm-code-' + user, JSON.stringify({ h: admHash_(code, salt), p: pendingHash, n: 0 }), ADM_CODE_SEC);
   MailApp.sendEmail({
-    to: EMAIL_TO, subject: 'קוד כניסה לאזור הניהול: ' + code, name: 'Tomchu Tattoo – אפליקציה',
+    to: U.email, subject: 'קוד כניסה לאזור הניהול: ' + code, name: 'Tomchu Tattoo – אפליקציה',
     htmlBody: '<div dir="rtl" style="font-family:Arial;font-size:16px;line-height:1.6"><p>קוד הכניסה לאזור הניהול באפליקציה:</p>' +
       '<p style="font-size:32px;font-weight:700;letter-spacing:6px;direction:ltr;text-align:right">' + code + '</p>' +
       '<p>הקוד תקף ל־10 דקות ולשימוש אחד בלבד.<br>אם לא ניסית להיכנס עכשיו – לא להקליד אותו בשום מקום, ולספר לאייל.</p></div>'
@@ -55,22 +56,32 @@ function admLogin_(d) {
 function admCode_(d) {
   admSlow_();
   if (admLocked_()) return json_({ ok: false, error: 'locked' });
-  var c = CacheService.getScriptCache(), raw = c.get('adm-code');
+  var user = String(d.user || '').trim().toLowerCase(), U = admUsers_()[user];
+  if (!U) return json_({ ok: false, error: 'expired' });
+  var ck = 'adm-code-' + user, c = CacheService.getScriptCache(), raw = c.get(ck);
   if (!raw) return json_({ ok: false, error: 'expired' });
   var o = JSON.parse(raw), P = admProps_(), salt = P.getProperty('ADM_SALT');
   if (admHash_(String(d.code || '').replace(/\D/g, ''), salt) !== o.h) {
-    o.n++; if (o.n >= 3) c.remove('adm-code'); else c.put('adm-code', JSON.stringify(o), ADM_CODE_SEC);
+    o.n++; if (o.n >= 3) c.remove(ck); else c.put(ck, JSON.stringify(o), ADM_CODE_SEC);
     admFail_(); return json_({ ok: false, error: o.n >= 3 ? 'expired' : 'bad' });
   }
-  c.remove('adm-code'); c.remove('adm-fails');
-  if (o.p && !P.getProperty('ADM_PASS_HASH')) P.setProperty('ADM_PASS_HASH', o.p);
+  c.remove(ck); c.remove('adm-fails');
+  if (o.p && !P.getProperty(U.key)) P.setProperty(U.key, o.p);
   var token = admRandom_(48), list = admTokens_();
-  list = list.filter(function (t) { return t.e > Date.now(); }).slice(-4);   // עד 5 מכשירים
-  list.push({ h: admHash_(token, salt), e: Date.now() + ADM_TOKEN_DAYS * 864e5, d: String(d.device || '').slice(0, 60) });
+  var mine = list.filter(function (t) { return t.e > Date.now() && (t.u || ADM_USER_DEFAULT) === user; }).slice(-4);   // עד 5 מכשירים לכל משתמש
+  list = list.filter(function (t) { return t.e > Date.now() && (t.u || ADM_USER_DEFAULT) !== user; }).concat(mine);
+  list.push({ h: admHash_(token, salt), e: Date.now() + ADM_TOKEN_DAYS * 864e5, d: String(d.device || '').slice(0, 60), u: user });
   P.setProperty('ADM_TOKENS', JSON.stringify(list));
   return json_({ ok: true, token: token });
 }
 
+// משתמשי הניהול: tomchu (מייל הסטודיו) + משתמשים נוספים מ"מאפייני הסקריפט" ADM_USERS, למשל {"alg":"name@gmail.com"}
+// (המיילים לא נשמרים בקוד כי הריפו ציבורי). לכל משתמש סיסמה נפרדת.
+function admUsers_() {
+  var P = admProps_(), u = {}; u[P.getProperty('ADM_USER') || ADM_USER_DEFAULT] = { email: EMAIL_TO, key: 'ADM_PASS_HASH' };
+  try { var x = JSON.parse(P.getProperty('ADM_USERS') || '{}'); for (var k in x) { var n = String(k).trim().toLowerCase(); if (/^[a-z0-9_.-]{2,20}$/.test(n) && !u[n] && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x[k])) u[n] = { email: String(x[k]).trim(), key: 'ADM_PASS_HASH_' + n.toUpperCase() }; } } catch (e) {}
+  return u;
+}
 function admTokens_() { try { return JSON.parse(admProps_().getProperty('ADM_TOKENS') || '[]'); } catch (e) { return []; } }
 function isAdminToken_(t) {
   t = String(t || ''); if (t.length !== 48) return false;
