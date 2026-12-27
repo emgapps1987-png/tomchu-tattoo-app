@@ -46,7 +46,10 @@ function giftCreate_(d) {
   var from = giftTxt_(d.from, 40), to = giftTxt_(d.to, 40), msg = giftTxt_(d.msg, 90);
   var phone = giftTxt_(d.phone, 20).replace(/[^\d+-]/g, ''), toPhone = giftTxt_(d.toPhone, 20).replace(/[^\d+-]/g, '');
   if (!from || !to || phone.replace(/\D/g, '').length < 9) return json_({ ok: false, error: 'missing fields' });
-  var email = giftTxt_(d.email, 80).trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'email' });
+  // גרסאות ישנות של האפליקציה לא שולחות את השדה בכלל, ואצלן ממשיכים בלי מייל. באתר ובגרסה החדשה המייל חובה
+  var email = giftTxt_(d.email, 80).trim(); if (d.email !== undefined && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'email' });
+  // המכסה לטלפון נספרת רק אחרי שכל הפרטים תקינים
+  if (!phoneQuotaOk_('giftok', phone)) return json_({ ok: false, error: 'too many' });
   var pay = d.pay === 'pbx' ? 'פייבוקס' : 'ביט';
   var design = [0, 1, 2].indexOf(Number(d.design)) >= 0 ? Number(d.design) : 0;
   var lock = LockService.getScriptLock(); lock.waitLock(10000);

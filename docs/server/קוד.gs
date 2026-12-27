@@ -18,7 +18,7 @@
  * הכל נשאר בחשבון הגוגל של תום. הוראות התקנה: docs/google-apps-script.md
  */
 
-var SCRIPT_VERSION = 39; // 39: מייל חובה בשובר + אישור הזמנה · 38: מייל אישור לקונה השובר · 37: ביטול סימון "מומש" בשובר · 36: חיזוק אבטחה – מכסת מיילים, סגירת קישור הניהול הישן, כותרות גיליון קבועות, קודי שובר ארוכים · 35: קוד הכניסה במייל מאקראיות חזקה · 34: אזור ניהול מלא בתוך האפליקציה · 33: כניסת מנהלת מהאפליקציה (סיסמה + קוד במייל)
+var SCRIPT_VERSION = 40; // 40: קנייה גם מגרסאות אפליקציה ישנות בלי שדה מייל, והמכסה לטלפון סופרת רק הזמנות תקינות · 39: מייל חובה בשובר + אישור הזמנה · 38: מייל אישור לקונה השובר · 37: ביטול סימון "מומש" בשובר · 36: חיזוק אבטחה – מכסת מיילים, סגירת קישור הניהול הישן, כותרות גיליון קבועות, קודי שובר ארוכים · 35: קוד הכניסה במייל מאקראיות חזקה · 34: אזור ניהול מלא בתוך האפליקציה · 33: כניסת מנהלת מהאפליקציה (סיסמה + קוד במייל)
 // 31: הגנה מפני שליחות מזויפות (טלפון מומצא, מכסה לטלפון, מלכודת רובוטים)
 // 30: סביבון חנוכה (action=dreidel) · 29: שוברים – אישור בדף הניהול במקום מייל · 28: שוברי מתנה · 2: שדות נוספים · 3: התרעות חריגים · 4: מבצע החודש · 5: התראות OneSignal · 6: תרגום לרעיונות מפינטרסט · 7: חיזוק אבטחה · 8: עזרה בכתיבה עם Gemini · 9: כתיבה ישירה עם Gemini API · 10: בחירת מודל אוטומטית · 11: Gemini מהיר · 12: flash-lite · 13: ניסיונות חוזרים · 14: רעיון מקורי (סקיצה ב־AI)
 var EMAIL_TO = 'TomchuTattoo@gmail.com';
@@ -57,8 +57,9 @@ function fakePhone_(v) {
 // עד 3 שליחות לאותו טלפון ביממה (לכל סוג)
 function phoneQuotaOk_(kind, v) {
   var d = String(v || '').replace(/\D/g, '').replace(/^972/, '0'); if (!d) return true;
-  var c = CacheService.getScriptCache(), k = 'q-' + kind + '-' + d, n = Number(c.get(k) || 0) + 1;
-  c.put(k, String(n), 21600); return n <= 3;
+  var c = CacheService.getScriptCache(), k = 'q-' + kind + '-' + d, n = Number(c.get(k) || 0);
+  if (n >= 3) return false;               // ניסיון חסום לא מאריך את החסימה
+  c.put(k, String(n + 1), 21600); return true;
 }
 // --- מכסת מיילים ---
 // לגוגל יש תקרת מיילים יומית. מיילים פחות דחופים (סקיצות, דיווחים, תמונות, התרעות) מוגבלים,
@@ -96,7 +97,7 @@ function doPost(e) {
     if ((d.kind === 'health' || d.kind === 'gift' || d.kind === 'photos') && botLike_(d)) return json_({ ok: true });
     if (d.kind === 'health' || d.kind === 'gift') {
       if (fakePhone_(d.phone)) return json_({ ok: false, error: 'bad phone' });
-      if (!phoneQuotaOk_(d.kind, d.phone)) return json_({ ok: false, error: 'too many' });
+      if (d.kind === 'health' && !phoneQuotaOk_(d.kind, d.phone)) return json_({ ok: false, error: 'too many' });
     }
     if (d.kind === 'photos') return photos_(d);
     if (d.kind === 'gift') return giftCreate_(d);
