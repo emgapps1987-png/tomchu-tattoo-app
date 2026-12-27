@@ -11,6 +11,7 @@ var PROMO_FOLDER = 'Tomchu – מבצעים';
 // הפעלה חד־פעמית מהעורך: יוצר מפתח ניהול ושולח לתום את הקישור לדף הניהול
 function setupPromoAdmin() {
   var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('OLD_LINK_CLOSED')) throw new Error('הקישור הישן נסגר. הניהול נמצא באפליקציה');
   var key = props.getProperty('ADMIN_KEY');
   if (!key) { key = Utilities.getUuid().replace(/-/g, ''); props.setProperty('ADMIN_KEY', key); }
   // כתובת הפריסה הקבועה (/exec). מהעורך getUrl() מחזיר כתובת בדיקה (/dev)
@@ -28,6 +29,17 @@ function setupPromoAdmin() {
   });
   Logger.log(url);
   return url;
+}
+
+// סגירת קישור הניהול הישן (?admin=…). מריצים פעם אחת מהעורך, אחרי שתום נכנסה לאזור הניהול באפליקציה.
+// בלי מכשיר מחובר הפונקציה לא עושה כלום, כדי שתום לא תינעל בחוץ.
+function closeOldAdminLink() {
+  var P = PropertiesService.getScriptProperties();
+  var live = admTokens_().filter(function (t) { return t.e > Date.now(); }).length;
+  if (!P.getProperty('ADM_PASS_HASH') || !live) throw new Error('עוד לא נסגר: קודם תום צריכה להיכנס לאזור הניהול באפליקציה עם סיסמה וקוד מהמייל');
+  P.deleteProperty('ADMIN_KEY'); P.setProperty('OLD_LINK_CLOSED', '1');
+  Logger.log('✔ הקישור הישן נסגר. מכשירים מחוברים: ' + live);
+  return 'closed';
 }
 
 function isAdminKey_(k) {

@@ -13,7 +13,14 @@ var GIFT_MIN = 200;
 var GIFT_YEARS = 5; // לפי חוק הגנת הצרכן: שובר בסכום כספי בתוקף לפחות 5 שנים
 var GIFT_HEAD = ['קוד', 'נוצר', 'סטטוס', 'סכום', 'ממי', 'טלפון הקונה', 'למי', 'טלפון המקבל/ת', 'הקדשה', 'עיצוב', 'תשלום', 'אושר', 'מומש', 'בתוקף עד'];
 var GIFT_STATUS = { pending: 'ממתין לתשלום', active: 'פעיל', used: 'מומש', cancel: 'בוטל' };
-var GIFT_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+var GIFT_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 תווים
+var GIFT_MISS_HOUR = 60; // ניחושים שגויים בשעה עד חסימה זמנית של הקודים הישנים (6 תווים)
+// קוד של 8 תווים מאקראיות קריפטוגרפית (טריליון צירופים)
+function giftCode_() {
+  var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid(), Utilities.Charset.UTF_8), s = 'TT-';
+  for (var i = 0; i < 8; i++) s += GIFT_ABC.charAt(b[i] & 31);
+  return s;
+}
 
 function giftSheet_() {
   var files = DriveApp.getFilesByType(MimeType.GOOGLE_SHEETS), file = null;
@@ -24,7 +31,7 @@ function giftSheet_() {
   return sh;
 }
 function giftFind_(code) {
-  if (!/^TT-[A-Z0-9]{6}$/.test(code)) return null;
+  if (!/^TT-(?:[A-Z0-9]{6}|[A-Z0-9]{8})$/.test(code)) return null; // 6 תווים: שוברים שכבר הונפקו
   var sh = giftSheet_(), n = sh.getLastRow(); if (n < 2) return null;
   var codes = sh.getRange(2, 1, n - 1, 1).getValues();
   for (var i = 0; i < codes.length; i++) if (codes[i][0] === code) return { sh: sh, row: i + 2, v: sh.getRange(i + 2, 1, 1, GIFT_HEAD.length).getValues()[0] };
@@ -45,7 +52,7 @@ function giftCreate_(d) {
   try {
     var sh = giftSheet_(), code;
     var used = {}; if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().forEach(function (r) { used[r[0]] = 1; });
-    do { code = 'TT-'; for (var i = 0; i < 6; i++) code += GIFT_ABC.charAt(Math.floor(Math.random() * GIFT_ABC.length)); } while (used[code]);
+    do { code = giftCode_(); } while (used[code]);
     var tz = 'Asia/Jerusalem', now = new Date(), until = new Date(now.getTime()); until.setFullYear(until.getFullYear() + GIFT_YEARS);
     var row = [code, Utilities.formatDate(now, tz, 'dd/MM/yyyy HH:mm'), GIFT_STATUS.pending, amount, cell_(from), "'" + phone, cell_(to), "'" + toPhone, cell_(msg), design, pay, '', '', Utilities.formatDate(until, tz, 'yyyy-MM-dd')];
     sh.appendRow(row);
@@ -92,7 +99,11 @@ function giftAdminSet(key, code, act) {
 }
 
 function giftPublic_(code) {
-  var g = giftFind_(code); if (!g) return { ok: false, error: 'not found' };
+  code = String(code).trim().toUpperCase();
+  var cache = CacheService.getScriptCache(), k = 'gmiss-' + Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyyMMddHH'), miss = Number(cache.get(k) || 0);
+  if (code.length === 9 && miss >= GIFT_MISS_HOUR) return { ok: false, error: 'busy' };
+  var g = giftFind_(code);
+  if (!g) { if (code.length === 9) cache.put(k, String(miss + 1), 3700); return { ok: false, error: 'not found' }; }
   var v = g.v, until = v[13] instanceof Date ? Utilities.formatDate(v[13], 'Asia/Jerusalem', 'yyyy-MM-dd') : String(v[13]);
   var status = giftKey_(v[2]) || 'pending';
   if (status === 'active' && until < Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyy-MM-dd')) status = 'expired';

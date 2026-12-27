@@ -22,7 +22,7 @@ function admFail_() {
   var c = CacheService.getScriptCache(), n = Number(c.get('adm-fails') || 0) + 1;
   if (n >= ADM_MAX_FAILS) {
     c.put('adm-lock', '1', ADM_LOCK_SEC); c.remove('adm-fails'); c.remove('adm-code');
-    try { MailApp.sendEmail({ to: EMAIL_TO, subject: '🔒 ניסיונות כניסה שגויים לאזור הניהול', htmlBody: '<p dir="rtl" style="font-family:Arial">היו ' + ADM_MAX_FAILS + ' ניסיונות כניסה שגויים לאזור הניהול באפליקציה. הכניסה ננעלה ל־15 דקות. אם זו לא את – אין צורך לעשות כלום.</p>', name: 'Tomchu Tattoo – אפליקציה' }); } catch (e) {}
+    if (mailOk_('lock', 1)) try { MailApp.sendEmail({ to: EMAIL_TO, subject: '🔒 ניסיונות כניסה שגויים לאזור הניהול', htmlBody: '<p dir="rtl" style="font-family:Arial">היו ' + ADM_MAX_FAILS + ' ניסיונות כניסה שגויים לאזור הניהול באפליקציה. הכניסה ננעלה ל־15 דקות. אם זו לא את – אין צורך לעשות כלום.</p>', name: 'Tomchu Tattoo – אפליקציה' }); } catch (e) {}
   } else c.put('adm-fails', String(n), ADM_LOCK_SEC);
 }
 function admSlow_() { Utilities.sleep(700 + Math.floor(Math.random() * 500)); }

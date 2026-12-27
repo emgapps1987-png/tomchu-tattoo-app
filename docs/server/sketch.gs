@@ -332,6 +332,11 @@ function sketchSend_(d) {
   if (!m) return json_({ ok: false, error: 'הסקיצה פגה – צרו אותה שוב' });
   var name = String(d.name || '').trim().slice(0, 60), phone = String(d.phone || '').replace(/[^\d+\-\s]/g, '').slice(0, 20);
   if (!name || phone.replace(/\D/g, '').length < 9) return json_({ ok: false, error: 'צריך שם וטלפון' });
+  if (fakePhone_(phone)) return json_({ ok: false, error: 'מספר הטלפון לא נראה תקין' });
+  var once = 'sks-' + m.f, cache = CacheService.getScriptCache();
+  if (cache.get(once)) return json_({ ok: true });            // כבר נשלחה – לא שולחים שוב
+  if (!phoneQuotaOk_('sketch', phone) || !mailOk_('sketch', 12)) return json_({ ok: false, error: 'נשלחו הרבה סקיצות – נסו שוב מאוחר יותר' });
+  cache.put(once, '1', 21600);
   var file = DriveApp.getFileById(m.f);
   var wa = 'https://wa.me/972' + phone.replace(/\D/g, '').replace(/^0/, '');
   var esc = function (x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -347,11 +352,16 @@ function sketchSend_(d) {
 }
 
 function sketchReport_(d) {
-  var m = sketchMeta_(d.id);
-  var why = String(d.reason || '').slice(0, 300);
-  var link = m ? DriveApp.getFileById(m.f).getUrl() : '(לא נמצא)';
-  MailApp.sendEmail({ to: EMAIL_TO, subject: '⚑ דיווח על סקיצה מהאפליקציה',
-    htmlBody: '<div dir="rtl" style="font-family:Arial">לקוח דיווח על סקיצה כלא ראויה.<br><b>רעיון:</b> ' + (m ? m.idea : '') + '<br><b>סיבה:</b> ' + why + '<br><a href="' + link + '">הסקיצה בדרייב</a></div>' });
-  if (m) DriveApp.getFileById(m.f).setName('⚑ ' + DriveApp.getFileById(m.f).getName());
+  // רק על סקיצה שקיימת, פעם אחת לכל סקיצה, ועם תקרה. ללקוח תמיד חוזר אותו דבר.
+  var m = sketchMeta_(d.id); if (!m) return json_({ ok: true });
+  var cache = CacheService.getScriptCache(), once = 'skr-' + m.f;
+  if (cache.get(once)) return json_({ ok: true });
+  cache.put(once, '1', 21600);
+  var file = DriveApp.getFileById(m.f);
+  if (file.getName().indexOf('⚑') !== 0) file.setName('⚑ ' + file.getName());
+  if (mailOk_('report', 5)) {
+    MailApp.sendEmail({ to: EMAIL_TO, subject: '⚑ דיווח על סקיצה מהאפליקציה',
+      htmlBody: '<div dir="rtl" style="font-family:Arial">לקוח דיווח על סקיצה כלא ראויה.<br><b>רעיון:</b> ' + esc_(m.idea) + '<br><b>סיבה:</b> ' + esc_(String(d.reason || '').slice(0, 300)) + '<br><a href="' + esc_(file.getUrl()) + '">הסקיצה בדרייב</a></div>' });
+  }
   return json_({ ok: true });
 }
