@@ -150,7 +150,7 @@ function giftMailBuyer_(v, code) {
   var to = String(v[14] || '').trim(); if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) return;
   try {
     if (MailApp.getRemainingDailyQuota() <= 5) return;
-    var link = 'https://emgapps1987-png.github.io/tomchu-tattoo-app/#/gift/' + code;
+    var link = 'https://emgapps1987-png.github.io/tomchu-tattoo-app/#/gift/' + code + '?s=1';   // s=1 = הקונה: עם כפתורי שליחה
     var until = v[13] instanceof Date ? Utilities.formatDate(v[13], 'Asia/Jerusalem', 'dd/MM/yyyy') : String(v[13]).split('-').reverse().join('/');
     var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     MailApp.sendEmail({ to: to, name: 'Tomchu Tattoo', replyTo: EMAIL_TO, subject: '🎁 השובר שלך מ־Tomchu Tattoo מוכן',
@@ -167,7 +167,7 @@ function giftMailReceived_(v, code) {
   var to = String(v[14] || '').trim(); if (!to) return;
   try {
     if (MailApp.getRemainingDailyQuota() <= 5 || !mailOk_('giftrcv', 60)) return;
-    var link = 'https://emgapps1987-png.github.io/tomchu-tattoo-app/#/gift/' + code;
+    var link = 'https://emgapps1987-png.github.io/tomchu-tattoo-app/#/gift/' + code + '?s=1';   // s=1 = הקונה: עם כפתורי שליחה
     var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     MailApp.sendEmail({ to: to, name: 'Tomchu Tattoo', replyTo: EMAIL_TO, subject: 'קיבלנו את הזמנת השובר שלך – Tomchu Tattoo',
       htmlBody: '<div dir="rtl" style="font-family:Arial;font-size:16px;line-height:1.7;color:#222">' +
