@@ -24,17 +24,18 @@ const api = (op, extra = {}) => post({ kind: 'adm', token: token(), op, ...extra
 function forget() { try { localStorage.removeItem(KEY); } catch (e) {} adminButton(); const m = $('#main'); if (m && location.hash.startsWith('#/admin')) { m.innerHTML = views.admin(); binders.admin(); } }
 const msg = (t) => { const m = $('#adm-msg'); if (m) m.textContent = t || ''; };
 const GS = { pending: ['ממתין לתשלום', 'wa'], active: ['פעיל', 'ok'], used: ['מומש', 'mu'], cancel: ['בוטל', 'mu'] };
-let GIFTS = [], HEALTH = [], TAB = 'g';
+let GIFTS = [], HEALTH = [], TAB = 'g', GF = 'open';
+const GFILT = { open: ['פעילים', (g) => g.status === 'pending' || g.status === 'active'], used: ['מומשו', (g) => g.status === 'used'], all: ['הכל', () => true] };
 
 function giftsHtml(q = '') {
   const Q = q.trim().toUpperCase();
-  const list = GIFTS.filter((g) => Q ? g.code.includes(Q) : (g.status === 'pending' || g.status === 'active'));
-  return `<div class="adm-search"><input class="fld ltr" id="g-q" placeholder="חיפוש קוד שובר TT-…" value="${esc(q)}" aria-label="חיפוש קוד שובר" autocapitalize="characters"></div>
+  const list = GIFTS.filter((g) => Q ? g.code.includes(Q) : GFILT[GF][1](g));
+  return `<div class="adm-chips" role="group" aria-label="סינון שוברים">${Object.keys(GFILT).map((k) => `<button type="button" class="adm-chip" data-f="${k}" aria-pressed="${k === GF}">${GFILT[k][0]}</button>`).join('')}</div><div class="adm-search"><input class="fld ltr" id="g-q" placeholder="חיפוש קוד שובר TT-…" value="${esc(q)}" aria-label="חיפוש קוד שובר" autocapitalize="characters"></div>
   ${list.length ? list.map((g) => { const [lbl, cls] = GS[g.status] || [g.status, 'mu']; return `<div class="adm-item">
     <div class="adm-row"><b dir="ltr">${esc(g.code)} · ₪${esc(g.amount)}</b><span class="adm-pill ${cls}">${lbl}</span></div>
     <p class="muted">עבור: ${esc(g.to)} · מאת: ${esc(g.from)}${g.phone ? ` · <span dir="ltr">${esc(g.phone)}</span>` : ''}<br>נוצר ${esc(g.created)}${g.pay ? ` · ${esc(g.pay)}` : ''}</p>
-    <div class="adm-acts">${g.status === 'pending' ? `<button type="button" class="btn btn-primary" data-a="ok" data-c="${esc(g.code)}">התשלום התקבל ✓</button>` : ''}${g.status === 'active' ? `<button type="button" class="btn btn-tint" data-a="used" data-c="${esc(g.code)}">סימון כמומש ✓</button>` : ''}${g.status === 'pending' || g.status === 'active' ? `<button type="button" class="linkish" data-a="cancel" data-c="${esc(g.code)}">ביטול שובר</button>` : ''}</div>
-  </div>`; }).join('') : `<p class="muted">${Q ? 'לא נמצא שובר עם הקוד הזה.' : 'אין שוברים ממתינים או פעילים.'}</p>`}`;
+    <div class="adm-acts">${g.status === 'pending' ? `<button type="button" class="btn btn-primary" data-a="ok" data-c="${esc(g.code)}">התשלום התקבל ✓</button>` : ''}${g.status === 'active' ? `<button type="button" class="btn btn-tint" data-a="used" data-c="${esc(g.code)}">סימון כמומש ✓</button>` : ''}${g.status === 'used' ? `<button type="button" class="btn btn-tint" data-a="unuse" data-c="${esc(g.code)}">↩ ביטול הסימון כמומש</button>` : ''}${g.status === 'cancel' ? `<button type="button" class="btn btn-tint" data-a="ok" data-c="${esc(g.code)}">↩ הפעלה מחדש</button>` : ''}${g.status === 'active' || g.status === 'used' ? `<a class="btn btn-tint" href="#/gift/${esc(g.code)}">📤 פתיחה ושיתוף מחדש</a>` : ''}${g.status === 'pending' || g.status === 'active' ? `<button type="button" class="linkish" data-a="cancel" data-c="${esc(g.code)}">ביטול שובר</button>` : ''}</div>
+  </div>`; }).join('') : `<p class="muted">${Q ? 'לא נמצא שובר עם הקוד הזה.' : 'אין שוברים כאן.'}</p>`}`;
 }
 function healthHtml() {
   if (!HEALTH.length) return '<p class="muted">אין הצהרות עדיין.</p>';
@@ -78,12 +79,14 @@ function bindGifts() {
   const q = $('#g-q');
   q?.addEventListener('input', () => { const v = q.value, pos = q.selectionStart; $('#adm-pane').innerHTML = giftsHtml(v); bindGifts(); const n = $('#g-q'); n.focus(); n.setSelectionRange(pos, pos); });
   $('#adm-pane').onclick = async (e) => {
+    const f = e.target.closest('button[data-f]');
+    if (f) { GF = f.dataset.f; $('#adm-pane').innerHTML = giftsHtml($('#g-q')?.value || ''); bindGifts(); return; }
     const b = e.target.closest('button[data-a]'); if (!b) return;
     const a = b.dataset.a, c = b.dataset.c;
     if (a === 'cancel' && !window.confirm(`לבטל את השובר ${c}?`)) return;
     const undo = busy(b, 'שומר…');
     try { GIFTS = await api('gift', { code: c, act: a }); stats(); $('#adm-pane').innerHTML = giftsHtml($('#g-q')?.value || ''); bindGifts();
-      msg({ ok: '✔ השובר הופעל – הקונה יראה אותו פתוח באפליקציה', used: '✔ סומן שמומש', cancel: 'השובר בוטל' }[a]); }
+      msg({ ok: '✔ השובר פעיל – אפשר לשתף אותו מחדש', used: '✔ סומן שמומש', unuse: '✔ הסימון בוטל – השובר שוב פעיל', cancel: 'השובר בוטל' }[a]); }
     catch (x) { undo(); if (x.message !== 'auth') msg('שגיאה: ' + x.message); }
   };
 }

@@ -103,7 +103,10 @@ binders.gift = (code) => {
   }));
   $$('[data-gdes]').forEach((b) => b.addEventListener('click', () => { g.design = Number(b.dataset.gdes); $$('[data-gdes]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); live(); }));
   [['g-to', 'to'], ['g-from', 'from'], ['g-phone', 'phone'], ['g-msg', 'msg'], ['g-tophone', 'toPhone']].forEach(([id, k]) => {
-    const el = $('#' + id); el?.addEventListener('input', () => { g[k] = el.value; el.removeAttribute('aria-invalid'); const e = $('#' + id + '-err'); if (e) e.textContent = ''; if (k !== 'phone' && k !== 'toPhone') live(); });
+    const el = $('#' + id); if (!el) return;
+    const sync = () => { g[k] = el.value; el.removeAttribute('aria-invalid'); const e = $('#' + id + '-err'); if (e) e.textContent = ''; if (k !== 'phone' && k !== 'toPhone') live(); };
+    // מקלדות אנדרואיד (למשל סמסונג) לא תמיד שולחות input על האות האחרונה בזמן השלמה אוטומטית – מסנכרנים גם בסיום ההקלדה וביציאה מהשדה
+    ['input', 'compositionend', 'keyup', 'change', 'blur'].forEach((ev) => el.addEventListener(ev, sync));
   });
   $$('[data-gsend]').forEach((b) => b.addEventListener('click', () => { g.send = b.dataset.gsend; render(); if (g.send === 'them') $('#g-tophone')?.focus(); }));
   $$('[data-gpay]').forEach((b) => b.addEventListener('click', () => { g.pay = b.dataset.gpay; $$('[data-gpay]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }));
