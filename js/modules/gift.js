@@ -10,7 +10,7 @@ import { W } from './ideas.js';
 // ---------------------------------------------------------------------
 const GIFT_DESIGNS = ['קשת', 'אמרלד', 'פוקסיה'];
 const PAY_NAME = { bit: 'ביט', pbx: 'פייבוקס' };
-const giftNew = () => ({ step: 1, amt: '', design: 0, from: '', phone: '', to: '', send: 'me', toPhone: '', msg: '', pay: 'bit' });
+const giftNew = () => ({ step: 1, amt: '', design: 0, from: '', phone: '', email: '', to: '', send: 'me', toPhone: '', msg: '', pay: 'bit' });
 state.gift = giftNew();
 const myGifts = () => { try { return JSON.parse(store.get('tt-gifts') || '[]'); } catch (e) { return []; } };
 const addMyGift = (code) => store.set('tt-gifts', JSON.stringify([code, ...myGifts().filter((c) => c !== code)].slice(0, 20)));
@@ -34,7 +34,9 @@ views.gift = (code) => {
   const live = { amount: amt, design: g.design, to: g.to, from: g.from, msg: g.msg };
   const steps = `<div class="gift-prog" aria-hidden="true">${[1, 2, 3].map((i) => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div>`;
   let body = '';
+  const mineList = myGifts();
   if (s === 1) body = `
+    ${mineList.length ? `<div class="my-gifts"><b>השוברים ששלחת</b><p class="hint">לחיצה פותחת את השובר ומראה אם תום כבר אישרה את התשלום.</p>${mineList.map((c) => `<a class="btn btn-tint" dir="ltr" href="#/gift/${esc(c)}">🎁 ${esc(c)}</a>`).join('')}</div>` : ''}
     <div id="gift-live">${giftCard(live)}</div>
     <div class="stack" style="gap:8px">
       <label class="lbl" for="g-amt">על איזה סכום השובר?</label>
@@ -54,6 +56,7 @@ views.gift = (code) => {
     <div class="stack" style="gap:6px"><label class="lbl" for="g-to">שם המקבל/ת</label><input class="fld" id="g-to" maxlength="40" value="${esc(g.to)}" autocomplete="off"><p class="err" id="g-to-err"></p></div>
     <div class="stack" style="gap:6px"><label class="lbl" for="g-from">השם שלך</label><input class="fld" id="g-from" maxlength="40" value="${esc(g.from)}" autocomplete="name"><p class="err" id="g-from-err"></p></div>
     <div class="stack" style="gap:6px"><label class="lbl" for="g-phone">הטלפון שלך</label><input class="fld" id="g-phone" type="tel" inputmode="tel" dir="ltr" maxlength="20" value="${esc(g.phone)}" autocomplete="tel" aria-describedby="g-phone-h"><p class="hint" id="g-phone-h">כדי שתום תזהה את ההעברה ותוכל לחזור אליך</p><p class="err" id="g-phone-err"></p></div>
+    <div class="stack" style="gap:6px"><label class="lbl" for="g-email">המייל שלך (לא חובה)</label><input class="fld" id="g-email" type="email" inputmode="email" dir="ltr" maxlength="80" value="${esc(g.email)}" autocomplete="email" aria-describedby="g-email-h"><p class="hint" id="g-email-h">נשלח אליך אישור עם השובר כשתום תאשר את התשלום.</p><p class="err" id="g-email-err"></p></div>
     <div class="stack" style="gap:6px"><label class="lbl" for="g-msg">הקדשה (לא חובה)</label><textarea class="fld" id="g-msg" rows="2" maxlength="90">${esc(g.msg)}</textarea></div>
     <div class="stack" style="gap:8px"><span class="lbl" id="g-send-l">איך לשלוח את השובר?</span>
       <div class="grid2" role="group" aria-labelledby="g-send-l">
@@ -102,9 +105,9 @@ binders.gift = (code) => {
     g.amt = String(Math.max(CONFIG.giftMin, cur ? cur + st : CONFIG.giftMin)); amt.value = g.amt; amt.dispatchEvent(new Event('input'));
   }));
   $$('[data-gdes]').forEach((b) => b.addEventListener('click', () => { g.design = Number(b.dataset.gdes); $$('[data-gdes]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); live(); }));
-  [['g-to', 'to'], ['g-from', 'from'], ['g-phone', 'phone'], ['g-msg', 'msg'], ['g-tophone', 'toPhone']].forEach(([id, k]) => {
+  [['g-to', 'to'], ['g-from', 'from'], ['g-phone', 'phone'], ['g-email', 'email'], ['g-msg', 'msg'], ['g-tophone', 'toPhone']].forEach(([id, k]) => {
     const el = $('#' + id); if (!el) return;
-    const sync = () => { g[k] = el.value; el.removeAttribute('aria-invalid'); const e = $('#' + id + '-err'); if (e) e.textContent = ''; if (k !== 'phone' && k !== 'toPhone') live(); };
+    const sync = () => { g[k] = el.value; el.removeAttribute('aria-invalid'); const e = $('#' + id + '-err'); if (e) e.textContent = ''; if (k !== 'phone' && k !== 'toPhone' && k !== 'email') live(); };
     // מקלדות אנדרואיד (למשל סמסונג) לא תמיד שולחות input על האות האחרונה בזמן השלמה אוטומטית – מסנכרנים גם בסיום ההקלדה וביציאה מהשדה
     ['input', 'compositionend', 'keyup', 'change', 'blur'].forEach((ev) => el.addEventListener(ev, sync));
   });
@@ -124,6 +127,7 @@ binders.gift = (code) => {
       if (!g.to.trim()) errs.push(bad('g-to', 'כתבו למי השובר'));
       if (!g.from.trim()) errs.push(bad('g-from', 'כתבו את השם שלך'));
       if (!validPhone(g.phone)) errs.push(bad('g-phone', 'כתבו מספר טלפון תקין'));
+      if (g.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(g.email.trim())) errs.push(bad('g-email', 'כתובת המייל לא תקינה'));
       if (g.send === 'them' && !validPhone(g.toPhone)) errs.push(bad('g-tophone', 'כתבו מספר טלפון תקין'));
       if (errs.length) { errs[0].focus(); announce(tr('יש שדות שצריך למלא')); return; }
       return go(3);
@@ -131,7 +135,7 @@ binders.gift = (code) => {
     const btn = $('#g-next'), err = $('#g-send-err'); err.textContent = '';
     const undo = busy(btn, 'שומר את השובר…');
     try {
-      const r = await postJson(CONFIG.healthEndpoint, { kind: 'gift', amount: parseInt(g.amt, 10), design: g.design, from: g.from.trim(), phone: g.phone, to: g.to.trim(), toPhone: g.send === 'them' ? g.toPhone : '', msg: g.msg.trim(), pay: g.pay }).then((x) => x.json());
+      const r = await postJson(CONFIG.healthEndpoint, { kind: 'gift', amount: parseInt(g.amt, 10), design: g.design, from: g.from.trim(), phone: g.phone, email: g.email.trim(), to: g.to.trim(), toPhone: g.send === 'them' ? g.toPhone : '', msg: g.msg.trim(), pay: g.pay }).then((x) => x.json());
       if (!r.ok || !r.code) throw new Error(r.error || 'no code');
       addMyGift(r.code);
       store.set('tt-gift-meta-' + r.code, JSON.stringify({ pay: g.pay, toPhone: g.send === 'them' ? g.toPhone : '' }));

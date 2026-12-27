@@ -739,3 +739,5 @@ html, body { touch-action: pan-x pan-y; }
 .adm-chips { display: flex; gap: 6px; }
 .adm-chip { min-height: 40px; padding: 4px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .adm-chip[aria-pressed="true"] { background: #2a1f3a; border-color: #a78bfa; font-weight: 700; }
+.my-gifts { display: flex; flex-direction: column; gap: 8px; background: #16141a; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px; }
+.my-gifts .hint { margin: 0; }

@@ -33,7 +33,7 @@ function giftsHtml(q = '') {
   return `<div class="adm-chips" role="group" aria-label="סינון שוברים">${Object.keys(GFILT).map((k) => `<button type="button" class="adm-chip" data-f="${k}" aria-pressed="${k === GF}">${GFILT[k][0]}</button>`).join('')}</div><div class="adm-search"><input class="fld ltr" id="g-q" placeholder="חיפוש קוד שובר TT-…" value="${esc(q)}" aria-label="חיפוש קוד שובר" autocapitalize="characters"></div>
   ${list.length ? list.map((g) => { const [lbl, cls] = GS[g.status] || [g.status, 'mu']; return `<div class="adm-item">
     <div class="adm-row"><b dir="ltr">${esc(g.code)} · ₪${esc(g.amount)}</b><span class="adm-pill ${cls}">${lbl}</span></div>
-    <p class="muted">עבור: ${esc(g.to)} · מאת: ${esc(g.from)}${g.phone ? ` · <span dir="ltr">${esc(g.phone)}</span>` : ''}<br>נוצר ${esc(g.created)}${g.pay ? ` · ${esc(g.pay)}` : ''}</p>
+    <p class="muted">עבור: ${esc(g.to)} · מאת: ${esc(g.from)}${g.phone ? ` · <span dir="ltr">${esc(g.phone)}</span>` : ''}${g.email ? ` · <span dir="ltr">${esc(g.email)}</span>` : ''}<br>נוצר ${esc(g.created)}${g.pay ? ` · ${esc(g.pay)}` : ''}</p>
     <div class="adm-acts">${g.status === 'pending' ? `<button type="button" class="btn btn-primary" data-a="ok" data-c="${esc(g.code)}">התשלום התקבל ✓</button>` : ''}${g.status === 'active' ? `<button type="button" class="btn btn-tint" data-a="used" data-c="${esc(g.code)}">סימון כמומש ✓</button>` : ''}${g.status === 'used' ? `<button type="button" class="btn btn-tint" data-a="unuse" data-c="${esc(g.code)}">↩ ביטול הסימון כמומש</button>` : ''}${g.status === 'cancel' ? `<button type="button" class="btn btn-tint" data-a="ok" data-c="${esc(g.code)}">↩ הפעלה מחדש</button>` : ''}${g.status === 'active' || g.status === 'used' ? `<a class="btn btn-tint" href="#/gift/${esc(g.code)}">📤 פתיחה ושיתוף מחדש</a>` : ''}${g.status === 'pending' || g.status === 'active' ? `<button type="button" class="linkish" data-a="cancel" data-c="${esc(g.code)}">ביטול שובר</button>` : ''}</div>
   </div>`; }).join('') : `<p class="muted">${Q ? 'לא נמצא שובר עם הקוד הזה.' : 'אין שוברים כאן.'}</p>`}`;
 }
@@ -86,7 +86,7 @@ function bindGifts() {
     if (a === 'cancel' && !window.confirm(`לבטל את השובר ${c}?`)) return;
     const undo = busy(b, 'שומר…');
     try { GIFTS = await api('gift', { code: c, act: a }); stats(); $('#adm-pane').innerHTML = giftsHtml($('#g-q')?.value || ''); bindGifts();
-      msg({ ok: '✔ השובר פעיל – אפשר לשתף אותו מחדש', used: '✔ סומן שמומש', unuse: '✔ הסימון בוטל – השובר שוב פעיל', cancel: 'השובר בוטל' }[a]); }
+      msg({ ok: '✔ השובר פעיל' + (GIFTS.find((x) => x.code === c)?.email ? ' – נשלח לקונה מייל אישור' : ' – אפשר לשתף אותו מחדש'), used: '✔ סומן שמומש', unuse: '✔ הסימון בוטל – השובר שוב פעיל', cancel: 'השובר בוטל' }[a]); }
     catch (x) { undo(); if (x.message !== 'auth') msg('שגיאה: ' + x.message); }
   };
 }
