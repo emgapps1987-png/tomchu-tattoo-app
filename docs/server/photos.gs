@@ -20,6 +20,7 @@ function photos_(d) {
     '<p>הלקוח/ה פתח/ה וואטסאפ אלייך עם אותו מספר (#' + ref + '), כדי שתדעי לאיזו שיחה זה שייך.</p>' +
     att.map(function (b, i) { return '<p><img src="cid:img' + i + '" style="max-width:100%;border-radius:8px"></p>'; }).join('') + '</div>';
   var inline = {}; att.forEach(function (b, i) { inline['img' + i] = b; });
+  if (!mailOk_('photos', 15)) return json_({ ok: false, error: 'busy' });
   MailApp.sendEmail({ to: EMAIL_TO, subject: '📷 ' + what + ' #' + ref + (name ? ' – ' + name : ''), htmlBody: html, inlineImages: inline, attachments: att });
   return json_({ ok: true });
 }

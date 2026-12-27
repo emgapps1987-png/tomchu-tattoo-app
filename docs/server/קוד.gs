@@ -18,7 +18,7 @@
  * הכל נשאר בחשבון הגוגל של תום. הוראות התקנה: docs/google-apps-script.md
  */
 
-var SCRIPT_VERSION = 35; // 35: קוד הכניסה במייל מאקראיות חזקה · 34: אזור ניהול מלא בתוך האפליקציה · 33: כניסת מנהלת מהאפליקציה (סיסמה + קוד במייל)
+var SCRIPT_VERSION = 36; // 36: חיזוק אבטחה – מכסת מיילים, סגירת קישור הניהול הישן, כותרות גיליון קבועות, קודי שובר ארוכים · 35: קוד הכניסה במייל מאקראיות חזקה · 34: אזור ניהול מלא בתוך האפליקציה · 33: כניסת מנהלת מהאפליקציה (סיסמה + קוד במייל)
 // 31: הגנה מפני שליחות מזויפות (טלפון מומצא, מכסה לטלפון, מלכודת רובוטים)
 // 30: סביבון חנוכה (action=dreidel) · 29: שוברים – אישור בדף הניהול במקום מייל · 28: שוברי מתנה · 2: שדות נוספים · 3: התרעות חריגים · 4: מבצע החודש · 5: התראות OneSignal · 6: תרגום לרעיונות מפינטרסט · 7: חיזוק אבטחה · 8: עזרה בכתיבה עם Gemini · 9: כתיבה ישירה עם Gemini API · 10: בחירת מודל אוטומטית · 11: Gemini מהיר · 12: flash-lite · 13: ניסיונות חוזרים · 14: רעיון מקורי (סקיצה ב־AI)
 var EMAIL_TO = 'TomchuTattoo@gmail.com';
@@ -60,6 +60,21 @@ function phoneQuotaOk_(kind, v) {
   var c = CacheService.getScriptCache(), k = 'q-' + kind + '-' + d, n = Number(c.get(k) || 0) + 1;
   c.put(k, String(n), 21600); return n <= 3;
 }
+// --- מכסת מיילים ---
+// לגוגל יש תקרת מיילים יומית. מיילים פחות דחופים (סקיצות, דיווחים, תמונות, התרעות) מוגבלים,
+// ותמיד נשארת רזרבה להצהרות בריאות ולקוד הכניסה.
+var MAIL_RESERVE = 40;
+function mailOk_(kind, max) {
+  try { if (MailApp.getRemainingDailyQuota() <= MAIL_RESERVE) return false; } catch (e) {}
+  var lock = LockService.getScriptLock(); try { lock.waitLock(5000); } catch (e) { return false; }
+  try {
+    var c = CacheService.getScriptCache(), k = 'mail-' + kind + '-' + Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'yyyyMMddHH');
+    var n = Number(c.get(k) || 0) + 1; if (n > max) return false;
+    c.put(k, String(n), 3700); return true;
+  } finally { lock.releaseLock(); }
+}
+function esc_(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
 // רובוט: מילא את השדה הנסתר, או שלח מהר מדי (פחות מ־8 שניות במסך)
 function botLike_(d) { return !!(d && d.hp) || (d && typeof d.ms === 'number' && d.ms < 8000); }
 
@@ -113,13 +128,15 @@ function doPost(e) {
     var yes = d.answers.filter(function (a) { return a.a === 'כן'; });
     var review = d.review || (yes.length ? 'check' : '');
     var subject = (review === 'stop' ? '⛔ לא לקעקע עד בירור – ' : review === 'check' ? '⚠ לבדיקה – ' : '') + 'הצהרת בריאות – ' + d.name;
-    MailApp.sendEmail({
+    // אם המייל נכשל (למשל נגמרה המכסה) – ההצהרה עדיין נשמרת בדרייב, בגיליון ובאזור הניהול
+    var mailed = true;
+    try { if (MailApp.getRemainingDailyQuota() <= 5) throw new Error('quota'); MailApp.sendEmail({   // 5 אחרונים שמורים לקוד הכניסה
       to: EMAIL_TO,
       subject: subject,
       htmlBody: html + '<p style="direction:rtl;font-family:Arial">הקובץ נשמר גם בדרייב: <a href="' + file.getUrl() + '">פתיחה</a></p>',
       attachments: [pdf, sigBlob],
       name: 'Tomchu Tattoo – אפליקציה'
-    });
+    }); } catch (mailErr) { mailed = false; console.error('declaration mail: ' + mailErr); }
 
     // שורה בגיליון
     var head = ['תאריך שליחה', 'סטטוס', 'שם', 'ת״ז', 'תאריך לידה', 'גיל', 'טלפון', 'אימייל', 'תאריך קעקוע', 'אזור'];
@@ -134,7 +151,8 @@ function doPost(e) {
     row = row.concat([cell_(d.details || ''), d.minor ? 'כן' : 'לא',
       d.parent ? cell_(d.parent.name + ' / ' + d.parent.id + ' / ' + d.parent.phone) : '',
       pub && pub.ok ? 'כן' : 'לא', file.getUrl()]);
-    sheet_(head.map(cell_)).appendRow(row);
+    appendDeclaration_(head, row);
+    if (!mailed) console.warn('ההצהרה נשמרה בלי מייל: ' + file.getUrl());
 
     return json_({ ok: true });
   } catch (err) {
@@ -148,16 +166,45 @@ function folder_() {
   return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
 }
 
-function sheet_(head) {
+// הכותרות של הגיליון נקבעות פעם אחת, ומידע שמגיע מבחוץ אף פעם לא משנה אותן.
+// כל תשובה נכנסת לעמודה שלה לפי הכותרת. שאלה שאין לה עמודה נשמרת כטקסט בעמודה "שאלות נוספות".
+var EXTRA_COL = 'שאלות נוספות';
+var FIXED_COLS = 10; // תאריך שליחה … אזור – תמיד באותו מקום
+function declarationSheet_() {
   // מחפשים רק גיליונות (הסקריפט עצמו יכול להיקרא באותו שם)
   var files = DriveApp.getFilesByType(MimeType.GOOGLE_SHEETS), file = null;
   while (files.hasNext()) { var f = files.next(); if (f.getName() === SHEET_NAME && !f.isTrashed()) { file = f; break; } }
-  var ss = file ? SpreadsheetApp.open(file) : SpreadsheetApp.create(SHEET_NAME);
-  var sh = ss.getSheets()[0];
-  if (sh.getLastRow() === 0) { sh.setFrozenRows(1); sh.setRightToLeft(true); }
-  // שורת הכותרות תמיד תואמת לטופס הנוכחי
-  sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold');
-  return sh;
+  return (file ? SpreadsheetApp.open(file) : SpreadsheetApp.create(SHEET_NAME)).getSheets()[0];
+}
+function layoutRow_(cols, head, row) {
+  var norm = function (v) { return String(v == null ? '' : v).replace(/^'/, '').replace(/\s+/g, ' ').trim(); };
+  var names = cols.map(norm), out = cols.map(function () { return ''; }), taken = {}, rest = [];
+  // מהשרת עצמו: 10 העמודות הראשונות ו־5 האחרונות. באמצע: שאלות שהגיעו מהטופס
+  var ours = {}; ['פירוט', 'קטין', 'הורה/אפוטרופוס', 'אישור פרסום', 'קובץ PDF', EXTRA_COL].forEach(function (n) { ours[n] = 1; });
+  head.forEach(function (h, i) {
+    var server = i < FIXED_COLS || i >= head.length - 5, name = norm(h), at = -1;
+    if (i < FIXED_COLS) at = i;
+    else for (var j = FIXED_COLS; j < names.length; j++) if (names[j] === name && !taken[j] && (server || !ours[name])) { at = j; break; }
+    if (at >= 0) { out[at] = row[i]; taken[at] = 1; }
+    else if (row[i] !== '') rest.push(name.slice(0, 200) + ': ' + norm(row[i]));
+  });
+  var x = names.indexOf(EXTRA_COL); if (x >= 0 && rest.length) out[x] = cell_(rest.join(' | '));
+  return out;
+}
+function appendDeclaration_(head, row) {
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var sh = declarationSheet_(), cols;
+    if (sh.getLastRow() === 0) {
+      cols = head.map(cell_).concat([EXTRA_COL]);
+      sh.setFrozenRows(1); sh.setRightToLeft(true);
+      sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
+    } else {
+      cols = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+      if (cols.indexOf(EXTRA_COL) < 0) { sh.getRange(1, cols.length + 1).setValue(EXTRA_COL).setFontWeight('bold'); cols = cols.concat([EXTRA_COL]); }
+    }
+    sh.appendRow(layoutRow_(cols, head, row));
+  } finally { lock.releaseLock(); }
 }
 
 function json_(obj) {
