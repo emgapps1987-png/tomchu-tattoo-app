@@ -34,7 +34,7 @@ function giftsHtml(q = '') {
   ${list.length ? list.map((g) => { const [lbl, cls] = GS[g.status] || [g.status, 'mu']; return `<div class="adm-item">
     <div class="adm-row"><b dir="ltr">${esc(g.code)} · ₪${esc(g.amount)}</b><span class="adm-pill ${cls}">${lbl}</span></div>
     <p class="muted">עבור: ${esc(g.to)} · מאת: ${esc(g.from)}${g.phone ? ` · <span dir="ltr">${esc(g.phone)}</span>` : ''}${g.email ? ` · <span dir="ltr">${esc(g.email)}</span>` : ''}<br>נוצר ${esc(g.created)}${g.pay ? ` · ${esc(g.pay)}` : ''}</p>
-    <div class="adm-acts">${g.status === 'pending' ? `<button type="button" class="btn btn-primary" data-a="ok" data-c="${esc(g.code)}">התשלום התקבל ✓</button>` : ''}${g.status === 'active' ? `<button type="button" class="btn btn-tint" data-a="used" data-c="${esc(g.code)}">סימון כמומש ✓</button>` : ''}${g.status === 'used' ? `<button type="button" class="btn btn-tint" data-a="unuse" data-c="${esc(g.code)}">↩ ביטול הסימון כמומש</button>` : ''}${g.status === 'cancel' ? `<button type="button" class="btn btn-tint" data-a="ok" data-c="${esc(g.code)}">↩ הפעלה מחדש</button>` : ''}${g.status === 'active' || g.status === 'used' ? `<a class="btn btn-tint" href="#/gift/${esc(g.code)}">📤 פתיחה ושיתוף מחדש</a>` : ''}${g.status === 'pending' || g.status === 'active' ? `<button type="button" class="linkish" data-a="cancel" data-c="${esc(g.code)}">ביטול שובר</button>` : ''}</div>
+    <div class="adm-acts">${g.status === 'pending' ? `<button type="button" class="btn btn-primary" data-a="ok" data-c="${esc(g.code)}">התשלום התקבל ✓</button>` : ''}${g.status === 'active' ? `${g.spent ? `<p class="adm-bal">מומש ₪${esc(g.spent)} מתוך ₪${esc(g.amount)} · <b>נשאר ₪${esc(g.amount - g.spent)}</b></p>` : ''}<div class="adm-part"><input class="fld ltr" type="number" inputmode="numeric" min="1" max="${esc(g.amount - (g.spent || 0))}" id="part-${esc(g.code)}" placeholder="סכום" aria-label="סכום למימוש חלקי בשובר ${esc(g.code)}"><button type="button" class="btn btn-tint" data-a="part" data-c="${esc(g.code)}">מימוש חלקי</button></div><button type="button" class="btn btn-tint" data-a="used" data-c="${esc(g.code)}">סימון כמומש במלואו ✓</button>` : ''}${g.status === 'used' ? `<button type="button" class="btn btn-tint" data-a="unuse" data-c="${esc(g.code)}">↩ ביטול הסימון כמומש</button>` : ''}${g.status === 'cancel' ? `<button type="button" class="btn btn-tint" data-a="ok" data-c="${esc(g.code)}">↩ הפעלה מחדש</button>` : ''}${g.status === 'active' || g.status === 'used' ? `<a class="btn btn-tint" href="#/gift/${esc(g.code)}">📤 פתיחה ושיתוף מחדש</a>` : ''}${g.status === 'pending' || g.status === 'active' ? `<button type="button" class="linkish" data-a="cancel" data-c="${esc(g.code)}">ביטול שובר</button>` : ''}</div>
   </div>`; }).join('') : `<p class="muted">${Q ? 'לא נמצא שובר עם הקוד הזה.' : 'אין שוברים כאן.'}</p>`}`;
 }
 function healthHtml() {
@@ -84,9 +84,11 @@ function bindGifts() {
     const b = e.target.closest('button[data-a]'); if (!b) return;
     const a = b.dataset.a, c = b.dataset.c;
     if (a === 'cancel' && !window.confirm(`לבטל את השובר ${c}?`)) return;
+    let extra = {};
+    if (a === 'part') { const inp = $(`#part-${c}`), v = Math.round(Number(inp?.value)); const g = GIFTS.find((x) => x.code === c); const left = g.amount - (g.spent || 0); if (!(v > 0)) { msg('כתבי סכום למימוש.'); inp?.focus(); return; } if (v > left) { msg(`הסכום גדול מהיתרה (₪${left}).`); inp?.focus(); return; } extra = { amount: v }; }
     const undo = busy(b, 'שומר…');
-    try { GIFTS = await api('gift', { code: c, act: a }); stats(); $('#adm-pane').innerHTML = giftsHtml($('#g-q')?.value || ''); bindGifts();
-      msg({ ok: '✔ השובר פעיל' + (GIFTS.find((x) => x.code === c)?.email ? ' – נשלח לקונה מייל אישור' : ' – אפשר לשתף אותו מחדש'), used: '✔ סומן שמומש', unuse: '✔ הסימון בוטל – השובר שוב פעיל', cancel: 'השובר בוטל' }[a]); }
+    try { GIFTS = await api('gift', { code: c, act: a, ...extra }); stats(); $('#adm-pane').innerHTML = giftsHtml($('#g-q')?.value || ''); bindGifts();
+      msg({ ok: '✔ השובר פעיל' + (GIFTS.find((x) => x.code === c)?.email ? ' – נשלח לקונה מייל אישור' : ' – אפשר לשתף אותו מחדש'), used: '✔ סומן שמומש', unuse: '✔ הסימון בוטל – השובר שוב פעיל ובמלוא הסכום', part: (() => { const g = GIFTS.find((x) => x.code === c); return g && g.status === 'used' ? '✔ מומש – היתרה נגמרה' : `✔ מומש ₪${extra.amount} · נשאר ₪${g ? g.amount - g.spent : ''}`; })(), cancel: 'השובר בוטל' }[a]); }
     catch (x) { undo(); if (x.message !== 'auth') msg('שגיאה: ' + x.message); }
   };
 }

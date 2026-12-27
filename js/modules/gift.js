@@ -36,6 +36,7 @@ views.gift = (code) => {
   let body = '';
   const mineList = myGifts();
   if (s === 1) body = `
+    <form class="my-gifts" id="g-lookup" novalidate><b>קיבלת שובר? בדיקת יתרה</b><p class="hint">הקלידו את קוד השובר כדי לראות כמה הוא שווה וכמה נשאר בו.</p><div class="adm-part"><input class="fld ltr" id="g-code" placeholder="TT-XXXXXXXX" autocapitalize="characters" autocomplete="off" aria-label="קוד השובר" maxlength="14"><button class="btn btn-tint" type="submit">בדיקה</button></div><p class="err" id="g-code-err" role="alert"></p></form>
     ${mineList.length ? `<div class="my-gifts"><b>השוברים ששלחת</b><p class="hint">לחיצה פותחת את השובר ומראה אם תום כבר אישרה את התשלום.</p>${mineList.map((c) => `<a class="btn btn-tint" dir="ltr" href="#/gift/${esc(c)}">🎁 ${esc(c)}</a>`).join('')}</div>` : ''}
     <div id="gift-live">${giftCard(live)}</div>
     <div class="stack" style="gap:8px">
@@ -98,6 +99,13 @@ binders.gift = (code) => {
   const g = state.gift;
   const live = () => { const box = $('#gift-live'); if (box) box.innerHTML = giftCard({ amount: parseInt(g.amt, 10) || 0, design: g.design, to: g.to, from: g.from, msg: g.msg }); };
   const setNext = () => { if (g.step === 1) { const a = parseInt(g.amt, 10) || 0; $('#g-next').textContent = a ? `המשך · ${nis(a)}` : 'המשך'; } };
+  $('#g-lookup')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = $('#g-code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const code = 'TT-' + raw.replace(/^TT/, '');
+    if (!/^TT-[A-Z0-9]{6,8}$/.test(code)) { $('#g-code-err').textContent = 'הקוד נראה כך: TT ואחריו 6–8 אותיות ומספרים'; return; }
+    location.hash = '#/gift/' + code;
+  });
   const amt = $('#g-amt');
   amt?.addEventListener('input', () => { amt.value = amt.value.replace(/\D/g, '').slice(0, 5); g.amt = amt.value; $('#g-amt-box').classList.remove('bad'); $('#g-amt-err').textContent = ''; live(); setNext(); });
   $$('[data-gstep]').forEach((b) => b.addEventListener('click', () => {
@@ -170,7 +178,7 @@ async function giftPage(code) {
     $('#g-retry')?.addEventListener('click', () => { box.innerHTML = `<div class="gift-loading">${spinner(44)}</div>`; giftPage(code); });
     return;
   }
-  const rows = `<div class="gift-rows"><div><span>סכום</span><b dir="ltr">${nis(g.amount)}</b></div><div><span>קוד</span><b dir="ltr">${g.code}</b></div><div><span>בתוקף עד</span><b>${ilDate(g.until)}</b></div></div>`;
+  const rows = `<div class="gift-rows"><div><span>סכום</span><b dir="ltr">${nis(g.amount)}</b></div><div><span>קוד</span><b dir="ltr">${g.code}</b></div>${g.spent > 0 && g.spent < g.amount ? `<div><span>מומש עד כה</span><b dir="ltr">${nis(g.spent)}</b></div><div><span>יתרה לניצול</span><b dir="ltr">${nis(g.amount - g.spent)}</b></div>` : ''}<div><span>בתוקף עד</span><b>${ilDate(g.until)}</b></div></div>`;
   if (mine && g.status === 'pending') {
     const pay = PAY_NAME[meta.pay] || 'ביט / פייבוקס';
     // קישור ישיר לאפליקציית התשלום (קבוצת גבייה של תום בביט/פייבוקס), אם הוגדר
