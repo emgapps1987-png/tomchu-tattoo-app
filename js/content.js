@@ -33,7 +33,7 @@ export const CONFIG = {
   onesignalAppId: '7ab14748-0a18-438c-8c1e-0a5698cfc52d'
 };
 
-export const TAGS = { fine: 'קו עדין', sketch: 'סקיצה', color: 'צבע', studio: 'בסטודיו', place: 'הסטודיו שלי', ba: 'לפני ואחרי' };
+export const TAGS = { fine: 'קו עדין', sketch: 'קווי עיפרון', color: 'צבע', studio: 'בסטודיו', place: 'הסטודיו שלי', ba: 'לפני ואחרי' };
 
 export const WORKS = [
   { id: 'w57', src: 'assets/img/works/work57.jpg', tag: 'fine', alt: "פרח לוטוס ורוד עם ענף עלים על עצם הבריח והכתף, בקו עדין עם נגיעת צבע" },
@@ -67,10 +67,10 @@ export const WORKS = [
   { id: 'w8', src: 'assets/img/works/work8.jpg', tag: 'fine', alt: 'פרח עדין בקווים זורמים' },
   { id: 'w5', src: 'assets/img/works/work5.jpg', tag: 'fine', alt: 'ראש צבי בקו רציף' },
   { id: 'w9', src: 'assets/img/works/work9.jpg', tag: 'color', alt: 'שפירית צבעונית על הקרסול' },
-  { id: 'w2', src: 'assets/img/works/work2.jpg', tag: 'sketch', alt: 'קעקוע בסגנון סקיצה של גיבור־על עם חרבות' },
+  { id: 'w2', src: 'assets/img/works/work2.jpg', tag: 'sketch', alt: 'קעקוע בסגנון קווי עיפרון של גיבור־על עם חרבות' },
   { id: 'w6', src: 'assets/img/works/work6.jpg', tag: 'color', alt: 'דג צבעוני עם לבבות על הכתף' },
   { id: 'w4', src: 'assets/img/works/work4.jpg', tag: 'fine', alt: 'לב קטן בקו עדין על פרק כף היד' },
-  { id: 'w1', src: 'assets/img/works/work1.jpg', tag: 'sketch', alt: 'קעקוע בסגנון סקיצה של דמות מצוירת' },
+  { id: 'w1', src: 'assets/img/works/work1.jpg', tag: 'sketch', alt: 'קעקוע בסגנון קווי עיפרון של דמות מצוירת' },
   { id: 'w7', src: 'assets/img/works/work7.jpg', tag: 'fine', alt: 'עציץ קקטוס עדין על האמה' },
   { id: 'w3', src: 'assets/img/works/work3.jpg', tag: 'studio', alt: 'תום מקעקעת על פרק כף היד' },
   { id: 'w10', src: 'assets/img/works/work10.jpg', tag: 'studio', alt: 'רגע של עבודה בסטודיו' },
@@ -81,8 +81,8 @@ export const WORKS = [
   { id: 'w15', src: 'assets/img/works/work15.jpg', tag: 'fine', alt: 'משפט באנגלית בכתב יד' },
   { id: 'w16', src: 'assets/img/works/work16.jpg', tag: 'fine', alt: 'המילה Art מאחורי האוזן' },
   { id: 'w17', src: 'assets/img/works/work17.jpg', tag: 'fine', alt: 'מזל דגים מעוטר בנקודות על השוק' },
-  { id: 'w18', src: 'assets/img/works/work18.jpg', tag: 'sketch', alt: 'קסדה בסגנון סקיצה' },
-  { id: 'w19', src: 'assets/img/works/work19.jpg', tag: 'sketch', alt: 'עוגן עם חבל בסגנון סקיצה על האמה' },
+  { id: 'w18', src: 'assets/img/works/work18.jpg', tag: 'sketch', alt: 'קסדה בסגנון קווי עיפרון' },
+  { id: 'w19', src: 'assets/img/works/work19.jpg', tag: 'sketch', alt: 'עוגן עם חבל בסגנון קווי עיפרון על האמה' },
   { id: 'w20', src: 'assets/img/works/work20.jpg', tag: 'color', alt: 'שפירית טורקיז בקו עדין' },
   { id: 'w21', src: 'assets/img/works/work21.jpg', tag: 'studio', alt: 'קעקוע פיל בתהליך, עם הסקיצה מול העיניים' },
   { id: 'w22', src: 'assets/img/works/work22.jpg', tag: 'studio', alt: 'ינשוף ופיל: מהסימון ועד הקו' },
@@ -215,7 +215,7 @@ export const ARTICLES = [
       { h: 'ריאליזם', p: 'מטרתו להיראות כמו תמונה: דיוקנאות, בעלי חיים וטבע, עם הצללות ועומק. דורש גודל מספיק ויד מיומנת.' },
       { h: 'מינימליזם', p: 'מעט קווים, הרבה משמעות. צורות פשוטות וחלל לבן. מושלם לקעקוע ראשון או למקומות קטנים.' },
       { h: 'גיאומטרי', p: 'צורות, קווים וסימטריה: מנדלות, משולשים ודפוסים. נראה מדויק ומודרני, ומשתלב יפה עם סגנונות אחרים.' },
-      { h: 'סקיצה', p: 'נראה כמו ציור עיפרון שקם לחיים: קווי עזר, קווים "לא גמורים" ותנועה. נותן תחושה אמנותית וחופשית.' },
+      { h: 'קווי עיפרון', p: 'נראה כמו ציור עיפרון שקם לחיים: קווי עזר, קווים "לא גמורים" ותנועה. נותן תחושה אמנותית וחופשית.' },
       { h: 'צבעי מים', p: 'כתמי צבע רכים שנראים כמו צבעי מים על נייר, לרוב בשילוב קו מתאר. צבעוני, חלומי ומלא תנועה.' },
       { h: 'אולד סקול וניאו־טרדישנל', p: 'קווי מתאר עבים וצבעים חזקים: סנוניות, ורדים, עוגנים. הניאו־טרדישנל מוסיף פרטים, עומק ופלטה רחבה יותר.' },
       { h: 'דוטוורק ובלאקוורק', p: 'הצללה מנקודות קטנות, או משטחי שחור מלאים. דרמטי, חזק ומתיישן מצוין.' },
