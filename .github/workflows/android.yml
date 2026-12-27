@@ -87,6 +87,10 @@ jobs:
           perms=['android.permission.ACCESS_FINE_LOCATION','android.permission.ACCESS_COARSE_LOCATION','android.permission.ACCESS_BACKGROUND_LOCATION','com.google.android.gms.permission.AD_ID','android.permission.READ_PHONE_STATE','android.permission.CAMERA','android.permission.RECORD_AUDIO','android.permission.READ_EXTERNAL_STORAGE','android.permission.WRITE_EXTERNAL_STORAGE','android.permission.SYSTEM_ALERT_WINDOW','android.permission.SCHEDULE_EXACT_ALARM','android.permission.USE_EXACT_ALARM']
           block=''.join('    <uses-permission android:name="%s" tools:node="remove" />\n'%x for x in perms)
           s=s.replace('</manifest>',block+'</manifest>',1)
+          # App Links: קישורי שובר מהאתר (www.tomchu-tattoo.co.il/v/...) נפתחים ישר באפליקציה
+          link='<intent-filter android:autoVerify="true"><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /><data android:host="www.tomchu-tattoo.co.il" /><data android:pathPrefix="/v" /></intent-filter>'
+          if 'tomchu-tattoo.co.il' not in s:
+              s=re.sub(r'(<activity[^>]*MainActivity[\s\S]*?</intent-filter>)', lambda m: m.group(1)+link, s, count=1)
           open(p,'w').write(s)
           PY
           cat AndroidManifest.xml

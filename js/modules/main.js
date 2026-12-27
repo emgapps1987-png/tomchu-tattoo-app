@@ -25,6 +25,26 @@ $('#lang-btn').addEventListener('click', () => {
 });
 
 // ---------------------------------------------------------------------
+// קישור שובר שנפתח ישר באפליקציה (App Links): https://www.tomchu-tattoo.co.il/v/?c=TT-XXXX&s=1 → מסך השובר
+// ---------------------------------------------------------------------
+(function appLinks() {
+  if (!isNative) return;
+  const go = (url) => {
+    try {
+      const u = new URL(url); if (!/tomchu-tattoo\.co\.il$/.test(u.hostname) || !u.pathname.startsWith('/v')) return;
+      const c = (u.searchParams.get('c') || '').toUpperCase();
+      if (/^TT-[A-Z0-9]{6,8}$/.test(c)) location.hash = '#/gift/' + c + (u.searchParams.get('s') === '1' ? '?s=1' : '');
+    } catch (e) {}
+  };
+  const hook = () => {
+    const App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (!App) return false;
+    App.addListener('appUrlOpen', (e) => go(e && e.url));
+    if (App.getLaunchUrl) App.getLaunchUrl().then((r) => r && r.url && go(r.url)).catch(() => {});
+    return true;
+  };
+  if (!hook()) document.addEventListener('deviceready', hook, { once: true });
+})();
+
 // כפתור "חזרה" של אנדרואיד: סוגר חלון פתוח, חוזר שלב/מסך אחד אחורה, ורק במסך הבית יוצא
 // ---------------------------------------------------------------------
 (function androidBack() {

@@ -15,7 +15,7 @@ state.gift = giftNew();
 const myGifts = () => { try { return JSON.parse(store.get('tt-gifts') || '[]'); } catch (e) { return []; } };
 const addMyGift = (code) => store.set('tt-gifts', JSON.stringify([code, ...myGifts().filter((c) => c !== code)].slice(0, 20)));
 const nis = (n) => `₪${Number(n || 0).toLocaleString('he-IL')}`;
-const giftLink = (code) => `${CONFIG.siteUrl}#/gift/${code}`;
+const giftLink = (code) => `https://www.tomchu-tattoo.co.il/v/?c=${code}`;   // נפתח באפליקציה אם מותקנת, אחרת בדפדפן
 const ilDate = (iso) => (iso ? String(iso).split('-').reverse().join('.') : '');
 const intlPhone = (p) => { const d = String(p || '').replace(/\D/g, ''); return d.startsWith('972') ? d : '972' + d.replace(/^0/, ''); };
 
