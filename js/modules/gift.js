@@ -56,7 +56,7 @@ views.gift = (code) => {
     <div class="stack" style="gap:6px"><label class="lbl" for="g-to">שם המקבל/ת</label><input class="fld" id="g-to" maxlength="40" value="${esc(g.to)}" autocomplete="off"><p class="err" id="g-to-err"></p></div>
     <div class="stack" style="gap:6px"><label class="lbl" for="g-from">השם שלך</label><input class="fld" id="g-from" maxlength="40" value="${esc(g.from)}" autocomplete="name"><p class="err" id="g-from-err"></p></div>
     <div class="stack" style="gap:6px"><label class="lbl" for="g-phone">הטלפון שלך</label><input class="fld" id="g-phone" type="tel" inputmode="tel" dir="ltr" maxlength="20" value="${esc(g.phone)}" autocomplete="tel" aria-describedby="g-phone-h"><p class="hint" id="g-phone-h">כדי שתום תזהה את ההעברה ותוכל לחזור אליך</p><p class="err" id="g-phone-err"></p></div>
-    <div class="stack" style="gap:6px"><label class="lbl" for="g-email">המייל שלך (לא חובה)</label><input class="fld" id="g-email" type="email" inputmode="email" dir="ltr" maxlength="80" value="${esc(g.email)}" autocomplete="email" aria-describedby="g-email-h"><p class="hint" id="g-email-h">נשלח אליך אישור עם השובר כשתום תאשר את התשלום.</p><p class="err" id="g-email-err"></p></div>
+    <div class="stack" style="gap:6px"><label class="lbl" for="g-email">המייל שלך</label><input class="fld" id="g-email" type="email" inputmode="email" dir="ltr" maxlength="80" value="${esc(g.email)}" autocomplete="email" required aria-describedby="g-email-h"><p class="hint" id="g-email-h">לכאן יישלח אישור על ההזמנה, ואחר כך השובר עצמו כשתום תאשר את התשלום.</p><p class="err" id="g-email-err"></p></div>
     <div class="stack" style="gap:6px"><label class="lbl" for="g-msg">הקדשה (לא חובה)</label><textarea class="fld" id="g-msg" rows="2" maxlength="90">${esc(g.msg)}</textarea></div>
     <div class="stack" style="gap:8px"><span class="lbl" id="g-send-l">איך לשלוח את השובר?</span>
       <div class="grid2" role="group" aria-labelledby="g-send-l">
@@ -127,7 +127,7 @@ binders.gift = (code) => {
       if (!g.to.trim()) errs.push(bad('g-to', 'כתבו למי השובר'));
       if (!g.from.trim()) errs.push(bad('g-from', 'כתבו את השם שלך'));
       if (!validPhone(g.phone)) errs.push(bad('g-phone', 'כתבו מספר טלפון תקין'));
-      if (g.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(g.email.trim())) errs.push(bad('g-email', 'כתובת המייל לא תקינה'));
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(g.email.trim())) errs.push(bad('g-email', g.email.trim() ? 'כתובת המייל לא תקינה' : 'צריך מייל כדי לקבל את האישור והשובר'));
       if (g.send === 'them' && !validPhone(g.toPhone)) errs.push(bad('g-tophone', 'כתבו מספר טלפון תקין'));
       if (errs.length) { errs[0].focus(); announce(tr('יש שדות שצריך למלא')); return; }
       return go(3);
