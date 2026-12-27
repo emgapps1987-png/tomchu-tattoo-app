@@ -56,7 +56,7 @@ function admLogin_(d) {
 function admCode_(d) {
   admSlow_();
   if (admLocked_()) return json_({ ok: false, error: 'locked' });
-  var user = String(d.user || '').trim().toLowerCase(), U = admUsers_()[user];
+  var user = String(d.user || '').trim().toLowerCase() || (admProps_().getProperty('ADM_USER') || ADM_USER_DEFAULT), U = admUsers_()[user];   // גרסאות ישנות של האפליקציה לא שולחות משתמש
   if (!U) return json_({ ok: false, error: 'expired' });
   var ck = 'adm-code-' + user, c = CacheService.getScriptCache(), raw = c.get(ck);
   if (!raw) return json_({ ok: false, error: 'expired' });
