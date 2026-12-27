@@ -52,9 +52,8 @@ svg { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke-widt
   position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: var(--bg); border-bottom: 1px solid var(--line);
 }
-.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); min-height: 44px; }
-.brand img { width: 34px; height: 38px; object-fit: contain; }
-.brand span { font-family: Rubik, sans-serif; font-weight: 500; font-size: 14px; letter-spacing: 0.04em; direction: ltr; white-space: nowrap; }
+.brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--ink); min-height: 44px; min-width: 44px; }
+.brand img { width: 40px; height: 44px; object-fit: contain; }
 .aplus span { font-family: Rubik, sans-serif; font-weight: 700; font-size: 15px; direction: ltr; }
 .aplus[aria-pressed="true"] { background: var(--pri-soft); border-color: var(--pri); }
 .logo-light { display: none; }
