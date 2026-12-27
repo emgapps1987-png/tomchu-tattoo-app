@@ -11,7 +11,7 @@
 var GIFT_SHEET = 'Tomchu – שוברי מתנה';
 var GIFT_MIN = 200;
 var GIFT_YEARS = 5; // לפי חוק הגנת הצרכן: שובר בסכום כספי בתוקף לפחות 5 שנים
-var GIFT_HEAD = ['קוד', 'נוצר', 'סטטוס', 'סכום', 'ממי', 'טלפון הקונה', 'למי', 'טלפון המקבל/ת', 'הקדשה', 'עיצוב', 'תשלום', 'אושר', 'מומש', 'בתוקף עד'];
+var GIFT_HEAD = ['קוד', 'נוצר', 'סטטוס', 'סכום', 'ממי', 'טלפון הקונה', 'למי', 'טלפון המקבל/ת', 'הקדשה', 'עיצוב', 'תשלום', 'אושר', 'מומש', 'בתוקף עד', 'מייל הקונה'];
 var GIFT_STATUS = { pending: 'ממתין לתשלום', active: 'פעיל', used: 'מומש', cancel: 'בוטל' };
 var GIFT_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 תווים
 var GIFT_MISS_HOUR = 60; // ניחושים שגויים בשעה עד חסימה זמנית של הקודים הישנים (6 תווים)
@@ -46,6 +46,7 @@ function giftCreate_(d) {
   var from = giftTxt_(d.from, 40), to = giftTxt_(d.to, 40), msg = giftTxt_(d.msg, 90);
   var phone = giftTxt_(d.phone, 20).replace(/[^\d+-]/g, ''), toPhone = giftTxt_(d.toPhone, 20).replace(/[^\d+-]/g, '');
   if (!from || !to || phone.replace(/\D/g, '').length < 9) return json_({ ok: false, error: 'missing fields' });
+  var email = giftTxt_(d.email, 80).trim(); if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) email = '';
   var pay = d.pay === 'pbx' ? 'פייבוקס' : 'ביט';
   var design = [0, 1, 2].indexOf(Number(d.design)) >= 0 ? Number(d.design) : 0;
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
@@ -54,7 +55,8 @@ function giftCreate_(d) {
     var used = {}; if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().forEach(function (r) { used[r[0]] = 1; });
     do { code = giftCode_(); } while (used[code]);
     var tz = 'Asia/Jerusalem', now = new Date(), until = new Date(now.getTime()); until.setFullYear(until.getFullYear() + GIFT_YEARS);
-    var row = [code, Utilities.formatDate(now, tz, 'dd/MM/yyyy HH:mm'), GIFT_STATUS.pending, amount, cell_(from), "'" + phone, cell_(to), "'" + toPhone, cell_(msg), design, pay, '', '', Utilities.formatDate(until, tz, 'yyyy-MM-dd')];
+    var row = [code, Utilities.formatDate(now, tz, 'dd/MM/yyyy HH:mm'), GIFT_STATUS.pending, amount, cell_(from), "'" + phone, cell_(to), "'" + toPhone, cell_(msg), design, pay, '', '', Utilities.formatDate(until, tz, 'yyyy-MM-dd'), email];
+    if (!sh.getRange(1, 15).getValue()) sh.getRange(1, 15).setValue('מייל הקונה').setFontWeight('bold');
     sh.appendRow(row);
   } finally { lock.releaseLock(); }
   // בלי מייל: הקונה שולח לתום וואטסאפ מהמספר שלו (זה האימות), ותום מאשרת בדף הניהול
@@ -84,8 +86,8 @@ function giftAdminList(key) {
   var tz = 'Asia/Jerusalem';
   return sh.getRange(2, 1, n - 1, GIFT_HEAD.length).getValues().map(function (v) {
     return { code: String(v[0]), created: v[1] instanceof Date ? Utilities.formatDate(v[1], tz, 'dd/MM/yyyy HH:mm') : String(v[1]), status: giftKey_(v[2]) || 'pending',
-      amount: Number(v[3]), from: String(v[4]), phone: String(v[5]), to: String(v[6]), pay: String(v[10]) };
-  }).filter(function (g) { return g.status === 'pending' || g.status === 'active'; }).reverse().slice(0, 40);
+      amount: Number(v[3]), from: String(v[4]), phone: String(v[5]), to: String(v[6]), pay: String(v[10]), email: String(v[14] || '') };
+  }).reverse().slice(0, 80);
 }
 function giftAdminSet(key, code, act) {
   if (!isAdminKey_(key)) throw new Error('אין גישה');
@@ -93,7 +95,7 @@ function giftAdminSet(key, code, act) {
   var to = { ok: 'active', used: 'used', cancel: 'cancel', unuse: 'active' }[act]; if (!to) throw new Error('פעולה לא מוכרת');
   var now = Utilities.formatDate(new Date(), 'Asia/Jerusalem', 'dd/MM/yyyy HH:mm');
   g.sh.getRange(g.row, 3).setValue(GIFT_STATUS[to]);
-  if (act === 'ok') g.sh.getRange(g.row, 12).setValue(now);
+  if (act === 'ok') { g.sh.getRange(g.row, 12).setValue(now); giftMailBuyer_(g.v, String(code).trim().toUpperCase()); }
   if (act === 'unuse') g.sh.getRange(g.row, 13).setValue('');   // ביטול סימון "מומש" – השובר חוזר להיות פעיל
   if (to === 'used') g.sh.getRange(g.row, 13).setValue(now);
   return giftAdminList(key);
@@ -125,4 +127,21 @@ function giftAdmin_(code, act, admin) {
   var v = giftFind_(code).v;
   var msg = { ok: '✔ השובר הופעל! ', used: '✔ השובר סומן כמומש. ', cancel: 'השובר בוטל. ' }[act] || '';
   return page(msg + '<br><b dir="ltr">' + code + '</b> · ₪' + v[3] + ' · מ' + v[4] + ' ל' + v[6] + '<br>סטטוס: <b>' + v[2] + '</b>');
+}
+
+// מייל אישור לקונה (אם השאיר מייל) כשתום מאשרת שהתשלום התקבל
+function giftMailBuyer_(v, code) {
+  var to = String(v[14] || '').trim(); if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) return;
+  try {
+    if (MailApp.getRemainingDailyQuota() <= 5) return;
+    var link = 'https://emgapps1987-png.github.io/tomchu-tattoo-app/#/gift/' + code;
+    var until = v[13] instanceof Date ? Utilities.formatDate(v[13], 'Asia/Jerusalem', 'dd/MM/yyyy') : String(v[13]).split('-').reverse().join('/');
+    var e = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    MailApp.sendEmail({ to: to, name: 'Tomchu Tattoo', replyTo: EMAIL_TO, subject: '🎁 השובר שלך מ־Tomchu Tattoo מוכן',
+      htmlBody: '<div dir="rtl" style="font-family:Arial;font-size:16px;line-height:1.7;color:#222">' +
+        '<p>היי ' + e(v[4]) + ',</p><p>התשלום התקבל, והשובר מוכן! 🎉</p>' +
+        '<p><b>שובר מתנה לקעקוע אצל תום</b><br>עבור: ' + e(v[6]) + '<br>סכום: ₪' + Number(v[3]).toLocaleString('he-IL') + '<br>קוד השובר: <b dir="ltr">' + code + '</b><br>בתוקף עד: ' + until + '</p>' +
+        '<p><a href="' + link + '" style="display:inline-block;background:#7A36B3;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:bold">לצפייה בשובר ולשליחה</a></p>' +
+        '<p style="color:#666;font-size:14px">מהקישור אפשר להוריד את תמונת השובר ולשלוח אותה בוואטסאפ. לתיאום תור – פשוט לענות למייל הזה.</p><p>תודה,<br>תום · Tomchu Tattoo</p></div>' });
+  } catch (err) {}
 }
