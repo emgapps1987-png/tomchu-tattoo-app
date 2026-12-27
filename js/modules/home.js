@@ -100,7 +100,7 @@ views.about = () => `
   <div class="stack"><h2 class="barred">למה קעקועים?</h2><p>קעקועים הם הרבה יותר מדיו על העור. הם סיפור חיים, זיכרון, ודרך לתת לנשמה לדבר. מאז הקעקוע הראשון שלי העולם הזה הפך לאהבה גדולה, וכל אחד מהקעקועים שלי מחזיק בתוכו רגע בזמן ותזכורת למסע שלי.</p></div>
   <figure class="ink-quote">
     <span class="iq-ink" aria-hidden="true"><i style="--x:-8%;--y:4%;--c:#D41A5E"></i><i style="--x:30%;--y:-12%;--c:#5B4BC4"></i><i style="--x:64%;--y:14%;--c:#1D93B5"></i><i style="--x:8%;--y:52%;--c:#22A55B"></i><i style="--x:54%;--y:56%;--c:#A0179C"></i></span>
-    <blockquote><p><span class="ln">"אצלי אין חוקים –</span><span class="ln">רק חלומות שמתגשמים."</span></p></blockquote>
+    <blockquote><p><span class="ln">"אצלי אין חוקים,</span><span class="ln">רק חלומות שמתגשמים."</span></p></blockquote>
     <figcaption><img src="assets/img/logo-dark.png" alt="" width="26" height="29"><b>תום</b> · Tomchu Tattoo</figcaption>
   </figure>
   <div class="stack">

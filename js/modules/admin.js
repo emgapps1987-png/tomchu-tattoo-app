@@ -88,7 +88,7 @@ function bindGifts() {
     if (a === 'part') { const inp = $(`#part-${c}`), v = Math.round(Number(inp?.value)); const g = GIFTS.find((x) => x.code === c); const left = g.amount - (g.spent || 0); if (!(v > 0)) { msg('כתבי סכום למימוש.'); inp?.focus(); return; } if (v > left) { msg(`הסכום גדול מהיתרה (₪${left}).`); inp?.focus(); return; } extra = { amount: v }; }
     const undo = busy(b, 'שומר…');
     try { GIFTS = await api('gift', { code: c, act: a, ...extra }); stats(); $('#adm-pane').innerHTML = giftsHtml($('#g-q')?.value || ''); bindGifts();
-      msg({ ok: '✔ השובר פעיל' + (GIFTS.find((x) => x.code === c)?.email ? ' – נשלח לקונה מייל אישור' : ' – אפשר לשתף אותו מחדש'), used: '✔ סומן שמומש', unuse: '✔ הסימון בוטל – השובר שוב פעיל ובמלוא הסכום', part: (() => { const g = GIFTS.find((x) => x.code === c); return g && g.status === 'used' ? '✔ מומש – היתרה נגמרה' : `✔ מומש ₪${extra.amount} · נשאר ₪${g ? g.amount - g.spent : ''}`; })(), cancel: 'השובר בוטל' }[a]); }
+      msg({ ok: '✔ השובר פעיל' + (GIFTS.find((x) => x.code === c)?.email ? ', נשלח לקונה מייל אישור' : ', אפשר לשתף אותו מחדש'), used: '✔ סומן שמומש', unuse: '✔ הסימון בוטל, השובר שוב פעיל ובמלוא הסכום', part: (() => { const g = GIFTS.find((x) => x.code === c); return g && g.status === 'used' ? '✔ מומש, היתרה נגמרה' : `✔ מומש ₪${extra.amount} · נשאר ₪${g ? g.amount - g.spent : ''}`; })(), cancel: 'השובר בוטל' }[a]); }
     catch (x) { undo(); if (x.message !== 'auth') msg('שגיאה: ' + x.message); }
   };
 }
@@ -176,7 +176,7 @@ binders.admin = () => {
         undo();
         if (!r.ok) { err(ERR[r.error] || 'משהו השתבש, נסי שוב.'); return; }
         step = 2; $('#adm-step1').hidden = true; $('#adm-step2').hidden = false; $('#adm-pass').value = '';
-        if (r.first) $('#adm-sent').textContent = 'זו כניסה ראשונה – הסיסמה שבחרת תישמר אחרי אישור הקוד. שלחנו קוד בן 6 ספרות למייל של המשתמש.';
+        if (r.first) $('#adm-sent').textContent = 'זו כניסה ראשונה. הסיסמה שבחרת תישמר אחרי אישור הקוד. שלחנו קוד בן 6 ספרות למייל של המשתמש.';
         go.textContent = 'אישור'; $('#adm-code').focus();
       } catch (x) { undo(); err('אין חיבור לשרת. נסי שוב.'); }
     } else {
