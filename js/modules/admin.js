@@ -150,7 +150,7 @@ views.admin = () => token() ? `
       <div class="field"><label for="adm-pass">סיסמה</label><input class="fld ltr" id="adm-pass" type="password" autocomplete="current-password" dir="ltr" required></div>
     </div>
     <div id="adm-step2" hidden>
-      <p id="adm-sent">שלחנו קוד בן 6 ספרות למייל של הסטודיו.</p>
+      <p id="adm-sent">שלחנו קוד בן 6 ספרות למייל של המשתמש.</p>
       <div class="field"><label for="adm-code">הקוד מהמייל</label><input class="fld ltr" id="adm-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr"></div>
     </div>
     <p class="adm-err" id="adm-err" role="alert"></p>
@@ -176,7 +176,7 @@ binders.admin = () => {
         undo();
         if (!r.ok) { err(ERR[r.error] || 'משהו השתבש, נסי שוב.'); return; }
         step = 2; $('#adm-step1').hidden = true; $('#adm-step2').hidden = false; $('#adm-pass').value = '';
-        if (r.first) $('#adm-sent').textContent = 'זו כניסה ראשונה – הסיסמה שבחרת תישמר אחרי אישור הקוד. שלחנו קוד בן 6 ספרות למייל של הסטודיו.';
+        if (r.first) $('#adm-sent').textContent = 'זו כניסה ראשונה – הסיסמה שבחרת תישמר אחרי אישור הקוד. שלחנו קוד בן 6 ספרות למייל של המשתמש.';
         go.textContent = 'אישור'; $('#adm-code').focus();
       } catch (x) { undo(); err('אין חיבור לשרת. נסי שוב.'); }
     } else {
@@ -184,7 +184,7 @@ binders.admin = () => {
       if (code.length !== 6) { err('הקוד הוא 6 ספרות.'); return; }
       const undo = busy(go, 'מאמת…');
       try {
-        const r = await post({ kind: 'admCode', code, device: navigator.userAgent.slice(0, 60) });
+        const r = await post({ kind: 'admCode', code, user: $('#adm-user').value.trim(), device: navigator.userAgent.slice(0, 60) });
         undo();
         if (!r.ok) { err(ERR[r.error] || 'קוד שגוי.'); if (r.error === 'expired' || r.error === 'locked') { step = 1; $('#adm-step1').hidden = false; $('#adm-step2').hidden = true; go.textContent = 'כניסה'; } return; }
         store.set(KEY, r.token); adminButton();
